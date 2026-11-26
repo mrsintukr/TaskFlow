@@ -39,6 +39,7 @@ import {
   setPyqStatus,
 } from './lib/pyqEngine';
 import { applyMockReportToLearnerState } from './lib/mockExamEngine';
+import { applyDocumentSeo, buildPageSeoMetadata } from './lib/seo';
 import { useLanguage } from './context/LanguageContext';
 import { LearnerState, Lesson, LessonStep, ReviewQuestion } from './types/curriculum';
 import { ActiveMockExam, MockExamReport } from './types/mockExam';
@@ -113,6 +114,35 @@ export default function App() {
   const recommendedLesson = getNextRecommendedLesson(state);
   const activeLesson = getLessonById(activeLessonId) ?? SYLLABUS_LESSONS[0];
   const activeCTopic = getCTopicById(activeCTopicId) ?? C_MASTERY_TOPICS[0];
+
+  // Dynamically sync document title, OpenGraph tags, Twitter cards, canonical URL, and JSON-LD
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const seoMeta = buildPageSeoMetadata({
+      view,
+      lang,
+      origin: window.location.origin,
+      pathname: window.location.pathname,
+      pathTrack,
+      pyqMode,
+      progressSubtab,
+      lessonTitle: activeLesson.title,
+      lessonObjective: activeLesson.learningObjective,
+      cTopicTitle: activeCTopic.title.en,
+      cTopicSummary: activeCTopic.summary.en,
+    });
+    applyDocumentSeo(seoMeta);
+  }, [
+    view,
+    lang,
+    pathTrack,
+    pyqMode,
+    progressSubtab,
+    activeLesson.title,
+    activeLesson.learningObjective,
+    activeCTopic.title.en,
+    activeCTopic.summary.en,
+  ]);
 
   const activeJourneyIdx = SYLLABUS_LESSONS.findIndex((l) => l.id === activeLesson.id);
   const nextLesson =
