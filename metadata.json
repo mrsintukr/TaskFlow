@@ -1,0 +1,8 @@
+{
+  "name": "DSA Mentor",
+  "description": "A step-by-step Data Structures & Algorithms mentor that helps beginners understand algorithms by predicting, tracing, and coding them.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
