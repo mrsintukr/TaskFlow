@@ -3,6 +3,19 @@ import { AlertCircle, CheckCircle2, Eye, HelpCircle, Play, RotateCcw, XCircle } 
 import { CodingExerciseStep } from '../types/curriculum';
 import { evaluateCExercise, EvaluationResult } from '../lib/cEvaluator';
 import { useLanguage } from '../context/LanguageContext';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 interface CodingPracticeProps {
   step: CodingExerciseStep;
@@ -81,53 +94,57 @@ export const CodingPractice: React.FC<CodingPracticeProps> = ({
     <div className="space-y-5">
       {/* Problem Statement & Example */}
       <div className="space-y-3">
-        <p className="text-[15.5px] leading-relaxed text-slate-700">
+        <p className="text-[15.5px] leading-relaxed text-foreground/90">
           {localizedProblemStatement ?? step.problemStatement}
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-3.5">
-          <div>
-            <span className="font-sans text-slate-500 block mb-1">
-              {t.coding.exampleInput}
-            </span>
-            <span className="text-slate-900">{step.exampleInput}</span>
-          </div>
-          <div>
-            <span className="font-sans text-slate-500 block mb-1">
-              {t.coding.expectedReturn}
-            </span>
-            <span className="text-slate-900 font-semibold">{step.exampleOutput}</span>
-          </div>
-        </div>
+        <Card size="sm" className="bg-muted/40">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+            <div>
+              <span className="font-sans text-muted-foreground block mb-1">
+                {t.coding.exampleInput}
+              </span>
+              <span className="text-foreground">{step.exampleInput}</span>
+            </div>
+            <div>
+              <span className="font-sans text-muted-foreground block mb-1">
+                {t.coding.expectedReturn}
+              </span>
+              <span className="text-foreground font-semibold">{step.exampleOutput}</span>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Code Editor */}
-      <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 bg-slate-50/70">
-          <span className="text-xs font-mono text-slate-600">
+      <Card className="py-0 gap-0">
+        <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/50">
+          <span className="text-xs font-mono text-muted-foreground">
             {step.functionName}.c
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={handleResetCode}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+            className="cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="size-3.5" />
             <span>{t.coding.resetStarter}</span>
-          </button>
+          </Button>
         </div>
 
-        <div className="flex bg-white">
+        <div className="flex bg-card">
           <div
             aria-hidden="true"
-            className="select-none py-3.5 px-3 text-right font-mono text-xs leading-6 text-slate-400 bg-slate-50/60 border-r border-slate-100 tabular-nums"
+            className="select-none py-3.5 px-3 text-right font-mono text-xs leading-6 text-muted-foreground bg-muted/30 border-r border-border tabular-nums"
           >
             {Array.from({ length: lineCount }, (_, i) => (
               <div key={i}>{i + 1}</div>
             ))}
           </div>
-          <label htmlFor={`code-editor-${step.exerciseId}`} className="sr-only">
+          <Label htmlFor={`code-editor-${step.exerciseId}`} className="sr-only">
             C code editor for {step.functionName}
-          </label>
+          </Label>
           <textarea
             id={`code-editor-${step.exerciseId}`}
             value={code}
@@ -135,30 +152,27 @@ export const CodingPractice: React.FC<CodingPracticeProps> = ({
             onKeyDown={handleKeyDown}
             spellCheck={false}
             rows={Math.max(8, code.split('\n').length + 1)}
-            className="w-full p-3.5 font-mono text-[13.5px] leading-6 text-slate-900 bg-white focus:outline-none resize-y"
+            className="w-full p-3.5 font-mono text-[13.5px] leading-6 text-foreground bg-card focus:outline-none resize-y"
           />
         </div>
-      </div>
+      </Card>
 
       {/* Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleRun}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <Play className="w-4 h-4" />
+          <Button type="button" onClick={handleRun} className="cursor-pointer">
+            <Play className="size-4" />
             <span>{t.coding.runTests}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={handleShowHint}
             disabled={hintLevel >= step.hints.length}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+            className="cursor-pointer"
           >
-            <HelpCircle className="w-4 h-4" />
+            <HelpCircle className="size-4" />
             <span>
               {hintLevel === 0
                 ? t.coding.getHint
@@ -166,154 +180,164 @@ export const CodingPractice: React.FC<CodingPracticeProps> = ({
                   ? t.coding.nextHint(hintLevel, step.hints.length)
                   : t.coding.allHintsShown}
             </span>
-          </button>
+          </Button>
         </div>
 
         {/* Intentional Solution Reveal */}
-        {!solutionVisible && !confirmReveal && (
-          <button
+        {!solutionVisible && (
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setConfirmReveal(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+            className="cursor-pointer"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="size-3.5" />
             <span>{t.coding.showSolution}</span>
-          </button>
+          </Button>
         )}
       </div>
 
-      {/* Intentional Solution Confirmation */}
-      {confirmReveal && !solutionVisible && (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-700">{t.coding.confirmSolutionMsg}</p>
-          <div className="flex items-center gap-2">
-            <button
+      {/* Confirm Solution Reveal Dialog */}
+      <Dialog open={confirmReveal} onOpenChange={setConfirmReveal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.coding.showSolution}</DialogTitle>
+            <DialogDescription>{t.coding.confirmSolutionMsg}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setConfirmReveal(false)}
-              className="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="cursor-pointer"
             >
               {t.coding.keepTrying}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => {
                 setSolutionVisible(true);
                 setConfirmReveal(false);
               }}
-              className="px-3 py-1.5 text-xs font-medium rounded-md bg-slate-900 text-white hover:bg-slate-800 cursor-pointer"
+              className="cursor-pointer"
             >
               {t.coding.revealSolution}
-            </button>
-          </div>
-        </div>
-      )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Progressive Hints */}
       {hintLevel > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-4 space-y-2">
-          <p className="text-xs font-semibold text-amber-900">
+        <Alert className="border-amber-500/40 bg-amber-50/50 dark:bg-amber-950/20">
+          <HelpCircle className="size-4 text-amber-700 dark:text-amber-400" />
+          <AlertTitle className="text-amber-900 dark:text-amber-200">
             {t.coding.guidedHints(hintLevel, step.hints.length)}
-          </p>
-          <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-800">
-            {step.hints.slice(0, hintLevel).map((h, i) => (
-              <li key={i} className="leading-relaxed">
-                {h}
-              </li>
-            ))}
-          </ol>
-        </div>
+          </AlertTitle>
+          <AlertDescription>
+            <ol className="list-decimal list-inside space-y-1.5 text-sm text-foreground">
+              {step.hints.slice(0, hintLevel).map((h, i) => (
+                <li key={i} className="leading-relaxed">
+                  {h}
+                </li>
+              ))}
+            </ol>
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* Revealed Reference Solution */}
       {solutionVisible && (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-slate-700">
+        <Card size="sm" className="bg-muted/40">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-xs font-semibold">
               {t.coding.referenceSolution}
-            </p>
-            <button
+            </CardTitle>
+            <Button
               type="button"
+              variant="link"
+              size="xs"
               onClick={() => handleChange(step.solutionCode)}
-              className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
+              className="px-0 cursor-pointer"
             >
               {t.coding.copyIntoEditor}
-            </button>
-          </div>
-          <pre className="text-xs font-mono text-slate-800 bg-white border border-slate-200 rounded p-3 overflow-x-auto leading-6">
-            {step.solutionCode}
-          </pre>
-        </div>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <pre className="text-xs font-mono text-foreground bg-card border border-border rounded-lg p-3 overflow-x-auto leading-6">
+              {step.solutionCode}
+            </pre>
+          </CardContent>
+        </Card>
       )}
 
       {/* Deterministic Test Results */}
       {evaluation && (
-        <div
-          className="rounded-lg border border-slate-200 bg-white overflow-hidden"
-          aria-live="polite"
-        >
-          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/60">
+        <Card className="py-0 gap-0" aria-live="polite">
+          <div className="px-4 py-3 border-b border-border flex items-center justify-between bg-muted/50">
             <div className="flex items-center gap-2">
               {evaluation.compileError ? (
                 <>
-                  <AlertCircle className="w-4 h-4 text-red-600" />
-                  <span className="text-sm font-semibold text-red-700">
+                  <AlertCircle className="size-4 text-destructive" />
+                  <span className="text-sm font-semibold text-destructive">
                     {t.coding.syntaxIssue}
                   </span>
                 </>
               ) : evaluation.allPassed ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span className="text-sm font-semibold text-emerald-800">
+                  <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                     {t.coding.allTestsPassed(evaluation.totalCount)}
                   </span>
                 </>
               ) : (
                 <>
-                  <XCircle className="w-4 h-4 text-amber-700" />
-                  <span className="text-sm font-semibold text-slate-900">
+                  <XCircle className="size-4 text-amber-700 dark:text-amber-400" />
+                  <span className="text-sm font-semibold text-foreground">
                     {t.coding.someTestsPassed(evaluation.passedCount, evaluation.totalCount)}
                   </span>
                 </>
               )}
             </div>
-            <span className="text-xs text-slate-500">{t.coding.deterministicRunner}</span>
+            <Badge variant="outline" className="text-[11px]">
+              {t.coding.deterministicRunner}
+            </Badge>
           </div>
 
           {evaluation.compileError ? (
-            <div className="p-4 text-sm text-red-700 font-mono bg-red-50/40">
+            <div className="p-4 text-sm text-destructive font-mono bg-destructive/5">
               {evaluation.compileError}
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-border">
               {evaluation.results.map((r) => (
                 <div key={r.testCaseId} className="px-4 py-3 text-sm space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-slate-900">{r.label}</span>
-                    <span
-                      className={`inline-flex items-center gap-1 text-xs font-medium ${
-                        r.passed ? 'text-emerald-700' : 'text-red-700'
-                      }`}
-                    >
+                    <span className="font-medium text-foreground">{r.label}</span>
+                    <Badge variant={r.passed ? 'default' : 'destructive'}>
                       {r.passed ? (
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <CheckCircle2 className="size-3" />
                       ) : (
-                        <XCircle className="w-3.5 h-3.5" />
+                        <XCircle className="size-3" />
                       )}
                       <span>{r.passed ? t.coding.passed : t.coding.failed}</span>
-                    </span>
+                    </Badge>
                   </div>
-                  <p className="text-xs font-mono text-slate-500">{r.inputDisplay}</p>
+                  <p className="text-xs font-mono text-muted-foreground">{r.inputDisplay}</p>
                   {r.error ? (
-                    <p className="text-xs font-mono text-red-700 pt-0.5">{r.error}</p>
+                    <p className="text-xs font-mono text-destructive pt-0.5">{r.error}</p>
                   ) : !r.passed && !r.isHidden ? (
-                    <p className="text-xs font-mono text-slate-700 pt-0.5 tabular-nums">
+                    <p className="text-xs font-mono text-foreground pt-0.5 tabular-nums">
                       {t.coding.expectedWord}{' '}
-                      <span className="font-semibold text-emerald-800">{r.expected}</span> ·{' '}
-                      {t.coding.gotWord}{' '}
-                      <span className="font-semibold text-red-700">{r.actual}</span>
+                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        {r.expected}
+                      </span>{' '}
+                      · {t.coding.gotWord}{' '}
+                      <span className="font-semibold text-destructive">{r.actual}</span>
                     </p>
                   ) : !r.passed && r.isHidden ? (
-                    <p className="text-xs text-slate-600 pt-0.5">
+                    <p className="text-xs text-muted-foreground pt-0.5">
                       {t.coding.hiddenEdgeFail}
                     </p>
                   ) : null}
@@ -321,7 +345,7 @@ export const CodingPractice: React.FC<CodingPracticeProps> = ({
               ))}
             </div>
           )}
-        </div>
+        </Card>
       )}
     </div>
   );

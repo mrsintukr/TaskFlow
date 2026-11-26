@@ -1,4 +1,5 @@
 import React from 'react';
+import { Card } from '@/components/ui/card';
 
 interface CodeBlockProps {
   code: string;
@@ -73,10 +74,7 @@ function highlightCLine(line: string): TokenPart[] {
     }
 
     let j = i + 1;
-    while (
-      j < line.length &&
-      !/[a-zA-Z0-9_"/]/.test(line[j])
-    ) {
+    while (j < line.length && !/[a-zA-Z0-9_"/]/.test(line[j])) {
       j++;
     }
     parts.push({ text: line.slice(i, j), kind: 'plain' });
@@ -87,12 +85,12 @@ function highlightCLine(line: string): TokenPart[] {
 }
 
 const TOKEN_CLASSES: Record<TokenPart['kind'], string> = {
-  plain: 'text-slate-800',
-  keyword: 'text-[#1D4ED8] font-medium',
-  number: 'text-[#0F766E]',
-  string: 'text-[#B45309]',
-  comment: 'text-slate-400 italic',
-  fn: 'text-[#0369A1]',
+  plain: 'text-foreground',
+  keyword: 'text-blue-600 dark:text-blue-400 font-medium',
+  number: 'text-teal-700 dark:text-teal-400',
+  string: 'text-amber-700 dark:text-amber-400',
+  comment: 'text-muted-foreground italic',
+  fn: 'text-sky-700 dark:text-sky-400',
 };
 
 export const CodeBlock: React.FC<CodeBlockProps> = ({
@@ -107,9 +105,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   annotations?.forEach((a) => annotationMap.set(a.line, a.text));
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+    <Card className="py-0 gap-0">
       {caption && (
-        <div className="px-4 py-2 border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+        <div className="px-4 py-2 border-b border-border bg-muted/50 text-xs font-medium text-muted-foreground">
           {caption}
         </div>
       )}
@@ -126,13 +124,13 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
                 <div key={lineNum}>
                   <div
                     className={`flex items-baseline ${compact ? 'px-2.5' : 'px-4'} transition-colors duration-150 ${
-                      isActive ? 'bg-[#EFF6FF]' : ''
+                      isActive ? 'bg-primary/10' : ''
                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className={`select-none ${compact ? 'w-5 pr-2' : 'w-7 pr-3'} shrink-0 text-right text-xs tabular-nums ${
-                        isActive ? 'text-[#1D4ED8] font-semibold' : 'text-slate-400'
+                        isActive ? 'text-primary font-semibold' : 'text-muted-foreground'
                       }`}
                     >
                       {lineNum}
@@ -148,7 +146,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
                     </span>
                   </div>
                   {note && (
-                    <div className="px-4 py-1.5 ml-7 text-xs font-sans text-slate-600 bg-slate-50 border-y border-slate-100">
+                    <div className="px-4 py-1.5 ml-7 text-xs font-sans text-muted-foreground bg-muted/50 border-y border-border/60">
                       Line {lineNum}: {note}
                     </div>
                   )}
@@ -158,6 +156,6 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           </code>
         </pre>
       </div>
-    </div>
+    </Card>
   );
 };

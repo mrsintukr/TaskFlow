@@ -28,6 +28,20 @@ import { computePyqStats } from '../lib/pyqEngine';
 import { computeCMasteryStats, getNextUnlockedCTopic } from '../lib/cMasteryEngine';
 import { useLanguage } from '../context/LanguageContext';
 import { AppLanguage, LearnerState } from '../types/curriculum';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BadgeEmblem } from './BadgeEmblem';
 
 const C_CARD_COPY: Record<
@@ -123,84 +137,95 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const selectedUnitLessons = getLessonsByUnit(selectedUnitMeta.number);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {/* Focused Header */}
       <header className="space-y-2 max-w-2xl">
-        <p className="text-xs font-medium text-slate-500 tabular-nums">
-          {courseMeta.code} · {courseMeta.title} · {courseMeta.semester} · {courseMeta.totalHours} {t.units.hoursLong}
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary" className="tabular-nums">
+            {courseMeta.code}
+          </Badge>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {courseMeta.title} · {courseMeta.semester} · {courseMeta.totalHours} {t.units.hoursLong}
+          </span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight leading-tight">
           {t.dashboard.heroTitle}
         </h1>
-        <p className="text-[15.5px] leading-relaxed text-slate-600">
+        <p className="text-[15.5px] leading-relaxed text-muted-foreground">
           {t.dashboard.heroSubtitle}
         </p>
       </header>
 
       {/* Primary Focal Anchor: What should I learn next? */}
       <section aria-labelledby="continue-heading">
-        <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <p
-              id="continue-heading"
-              className="text-xs font-semibold text-[#1D4ED8]"
-            >
-              {isResuming ? t.dashboard.continueLabel : t.dashboard.upNextLabel} ·{' '}
-              {nextLesson.unitNumber > 0
-                ? `${t.units.unitWord} ${nextLesson.unitNumber}`
-                : t.units.refresher}
-            </p>
-            <h2 className="text-2xl font-semibold text-slate-900">
-              {nextLesson.sequence > 0 ? `${nextLesson.sequence}. ` : ''}
-              {nextLessonLoc.title}
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {nextLessonLoc.learningObjective}
-            </p>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 pt-1 tabular-nums">
-              <span>{nextLessonLoc.unitTitle}</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {nextLesson.estimatedMinutes} {t.units.minWord}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {isResuming
-                  ? t.dashboard.stepOf(nextProgress.currentStepIndex + 1, nextLesson.steps.length)
-                  : t.dashboard.interactiveStepsCount(nextLesson.steps.length)}
-              </span>
+        <Card>
+          <CardContent className="p-2 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge id="continue-heading" variant="default">
+                  {isResuming ? t.dashboard.continueLabel : t.dashboard.upNextLabel}
+                </Badge>
+                <Badge variant="outline">
+                  {nextLesson.unitNumber > 0
+                    ? `${t.units.unitWord} ${nextLesson.unitNumber}`
+                    : t.units.refresher}
+                </Badge>
+              </div>
+              <h2 className="text-2xl font-semibold text-foreground">
+                {nextLesson.sequence > 0 ? `${nextLesson.sequence}. ` : ''}
+                {nextLessonLoc.title}
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {nextLessonLoc.learningObjective}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground pt-1 tabular-nums">
+                <span>{nextLessonLoc.unitTitle}</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {nextLesson.estimatedMinutes} {t.units.minWord}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {isResuming
+                    ? t.dashboard.stepOf(nextProgress.currentStepIndex + 1, nextLesson.steps.length)
+                    : t.dashboard.interactiveStepsCount(nextLesson.steps.length)}
+                </span>
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenLesson(nextLesson.id)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <span>
-                {isResuming ? t.dashboard.resumeLessonBtn : t.dashboard.startLessonBtn}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenPath}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <span>{t.dashboard.fullSyllabusBtn}</span>
-            </button>
-          </div>
-        </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => onOpenLesson(nextLesson.id)}
+                className="cursor-pointer"
+              >
+                <span>
+                  {isResuming ? t.dashboard.resumeLessonBtn : t.dashboard.startLessonBtn}
+                </span>
+                <ArrowRight className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onOpenPath}
+                className="cursor-pointer"
+              >
+                {t.dashboard.fullSyllabusBtn}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
       {/* Where am I? Overall + Unit-wise Progress */}
       <section aria-labelledby="where-am-i-heading" className="space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="where-am-i-heading" className="text-lg font-semibold text-slate-900">
+          <h2 id="where-am-i-heading" className="text-lg font-semibold text-foreground">
             {t.dashboard.unitWiseProgress}
           </h2>
-          <span className="text-xs text-slate-500 font-mono tabular-nums">
+          <span className="text-xs text-muted-foreground font-mono tabular-nums">
             {t.dashboard.lessonsCompletedOf(
               metrics.completedLessons,
               metrics.totalJourneyLessons,
@@ -209,12 +234,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </span>
         </div>
 
-        <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-          <div
-            className="h-full bg-[#1D4ED8] transition-all duration-300"
-            style={{ width: `${completionPct}%` }}
-          />
-        </div>
+        <Progress value={completionPct} className="[&_[data-slot=progress-track]]:h-2" />
 
         {/* 4-Unit Progress Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -224,369 +244,380 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             const isSelected = selectedUnit === unit.number;
 
             return (
-              <button
+              <Card
                 key={unit.id}
-                type="button"
+                size="sm"
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedUnit(unit.number)}
-                className={`text-left rounded-lg border p-4 transition-colors cursor-pointer ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedUnit(unit.number);
+                  }
+                }}
+                className={`text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[#1D4ED8] bg-[#EFF6FF]/40'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'ring-2 ring-primary bg-accent/40'
+                    : 'hover:bg-accent/30'
                 }`}
               >
-                <div className="flex items-baseline justify-between gap-2 text-xs text-slate-500 tabular-nums">
-                  <span
-                    className={
-                      isSelected ? 'font-semibold text-[#1D4ED8]' : 'font-medium text-slate-600'
-                    }
-                  >
-                    {t.units.unitWord} {unit.number}
-                  </span>
-                  <span>
-                    {unit.hours} {t.units.hoursShort}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm font-semibold text-slate-900 truncate">
-                  {uLoc.title}
-                </p>
-                <div className="mt-3 space-y-1.5">
-                  <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                    <div
-                      className="h-full bg-[#1D4ED8] transition-all duration-300"
-                      style={{ width: `${uProg.pct}%` }}
-                    />
+                <CardContent className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+                    <Badge variant={isSelected ? 'default' : 'secondary'}>
+                      {t.units.unitWord} {unit.number}
+                    </Badge>
+                    <span>
+                      {unit.hours} {t.units.hoursShort}
+                    </span>
                   </div>
-                  <p className="text-xs font-mono text-slate-500 tabular-nums">
-                    {uProg.completed} / {uProg.total} {t.units.lessonsWord}
+                  <p className="text-sm font-semibold text-foreground truncate">
+                    {uLoc.title}
                   </p>
-                </div>
-              </button>
+                  <div className="space-y-1.5">
+                    <Progress value={uProg.pct} className="[&_[data-slot=progress-track]]:h-1.5" />
+                    <p className="text-xs font-mono text-muted-foreground tabular-nums">
+                      {uProg.completed} / {uProg.total} {t.units.lessonsWord}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
 
         {/* Learning Metrics Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-4 border-t border-slate-200">
-          <div>
-            <p className="text-xs text-slate-500">{t.dashboard.metricFirstAttempt}</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
-              {metrics.firstAttemptAccuracyPct !== null
-                ? `${metrics.firstAttemptAccuracyPct}%`
-                : '—'}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.dashboard.metricRecovered}</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
-              {metrics.retryRecoveredCount}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.dashboard.metricExercises}</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
-              {metrics.exercisesPassed}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.dashboard.metricDueRecall}</p>
-            <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
-              {dueReviews.length}
-            </p>
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <Card size="sm">
+            <CardContent className="space-y-1">
+              <p className="text-xs text-muted-foreground">{t.dashboard.metricFirstAttempt}</p>
+              <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                {metrics.firstAttemptAccuracyPct !== null
+                  ? `${metrics.firstAttemptAccuracyPct}%`
+                  : '—'}
+              </p>
+            </CardContent>
+          </Card>
+          <Card size="sm">
+            <CardContent className="space-y-1">
+              <p className="text-xs text-muted-foreground">{t.dashboard.metricRecovered}</p>
+              <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                {metrics.retryRecoveredCount}
+              </p>
+            </CardContent>
+          </Card>
+          <Card size="sm">
+            <CardContent className="space-y-1">
+              <p className="text-xs text-muted-foreground">{t.dashboard.metricExercises}</p>
+              <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                {metrics.exercisesPassed}
+              </p>
+            </CardContent>
+          </Card>
+          <Card size="sm">
+            <CardContent className="space-y-1">
+              <p className="text-xs text-muted-foreground">{t.dashboard.metricDueRecall}</p>
+              <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                {dueReviews.length}
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
+      <Separator />
+
       {/* Two-column lower section: Selected Unit Lessons + Review & Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2 border-t border-slate-200">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Unit-wise Lesson Sequence */}
-        <section className="lg:col-span-7 space-y-4 pt-4" aria-labelledby="journey-list-heading">
+        <section className="lg:col-span-7 space-y-4" aria-labelledby="journey-list-heading">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 id="journey-list-heading" className="text-lg font-semibold text-slate-900">
+              <h2 id="journey-list-heading" className="text-lg font-semibold text-foreground">
                 {t.units.unitWord} {selectedUnitMeta.number}: {selectedUnitLoc.title}
               </h2>
-              <p className="text-xs text-slate-500 tabular-nums">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 {selectedUnitMeta.hours} {t.units.hoursLong} · {selectedUnitLessons.length}{' '}
                 {t.units.interactiveLessons}
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onOpenVisualizer}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
+              className="cursor-pointer"
             >
-              <PlayCircle className="w-3.5 h-3.5" />
+              <PlayCircle className="size-3.5" />
               <span>{t.dashboard.openVisualizer}</span>
-            </button>
+            </Button>
           </div>
 
           {/* Unit Tabs */}
-          <div
-            className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100"
-            role="tablist"
-            aria-label="Select syllabus unit"
+          <Tabs
+            value={String(selectedUnit)}
+            onValueChange={(val) => setSelectedUnit(Number(val))}
           >
-            {SYLLABUS_UNITS.map((unit) => {
-              const active = selectedUnit === unit.number;
-              return (
-                <button
+            <TabsList aria-label="Select syllabus unit">
+              {SYLLABUS_UNITS.map((unit) => (
+                <TabsTrigger
                   key={unit.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedUnit(unit.number)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  value={String(unit.number)}
+                  className="text-xs cursor-pointer"
                 >
                   {t.units.unitWord} {unit.number}
-                </button>
-              );
-            })}
-          </div>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
-          <ol className="divide-y divide-slate-200 border border-slate-200 bg-white rounded-lg overflow-hidden">
-            {selectedUnitLessons.map((lesson) => {
-              const prog = state.lessons[lesson.id];
-              const status = prog?.status ?? 'not_started';
-              const isCurrent = lesson.id === nextLesson.id;
-              const seqLabel = String(lesson.sequence).padStart(2, '0');
-              const loc = getLocalizedLesson(lesson, lang);
+          <Card className="py-0">
+            <ol className="divide-y divide-border">
+              {selectedUnitLessons.map((lesson) => {
+                const prog = state.lessons[lesson.id];
+                const status = prog?.status ?? 'not_started';
+                const isCurrent = lesson.id === nextLesson.id;
+                const seqLabel = String(lesson.sequence).padStart(2, '0');
+                const loc = getLocalizedLesson(lesson, lang);
 
-              return (
-                <li key={lesson.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenLesson(lesson.id)}
-                    className={`w-full text-left px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors cursor-pointer ${
-                      isCurrent ? 'bg-[#EFF6FF]/40' : ''
-                    }`}
-                  >
-                    <div className="flex items-baseline gap-3 min-w-0">
-                      <span className="font-mono text-xs text-slate-400 tabular-nums w-6 shrink-0">
-                        {seqLabel}.
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-900 truncate">
-                          {loc.title}
-                        </p>
-                        <p className="text-xs text-slate-500 truncate mt-0.5 tabular-nums">
-                          {lesson.estimatedMinutes} {t.units.minWord} · {lesson.steps.length}{' '}
-                          {t.units.stepsWord}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`text-xs font-medium shrink-0 inline-flex items-center gap-1 ${
-                        status === 'completed'
-                          ? 'text-emerald-700'
-                          : status === 'needs_review'
-                            ? 'text-amber-800'
-                            : status === 'in_progress'
-                              ? 'text-[#1D4ED8]'
-                              : 'text-slate-400'
+                return (
+                  <li key={lesson.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenLesson(lesson.id)}
+                      className={`w-full text-left px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-muted/60 transition-colors cursor-pointer ${
+                        isCurrent ? 'bg-accent/50' : ''
                       }`}
                     >
-                      {status === 'completed' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                      <span>{t.status[status]}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+                      <div className="flex items-baseline gap-3 min-w-0">
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums w-6 shrink-0">
+                          {seqLabel}.
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">
+                            {loc.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate mt-0.5 tabular-nums">
+                            {lesson.estimatedMinutes} {t.units.minWord} · {lesson.steps.length}{' '}
+                            {t.units.stepsWord}
+                          </p>
+                        </div>
+                      </div>
+
+                      <Badge
+                        variant={
+                          status === 'completed'
+                            ? 'default'
+                            : status === 'in_progress'
+                              ? 'secondary'
+                              : 'outline'
+                        }
+                        className="shrink-0"
+                      >
+                        {status === 'completed' && <CheckCircle2 className="size-3" />}
+                        <span>{t.status[status]}</span>
+                      </Badge>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </Card>
         </section>
 
         {/* Right: Core C Mastery + PYQ Readiness + Review Queue + Badges + Recent Activity */}
-        <div className="lg:col-span-5 space-y-8 pt-4">
-          {/* Core C Mastery Compact Card */}
-          <section aria-labelledby="c-mastery-dashboard-heading" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2
-                id="c-mastery-dashboard-heading"
-                className="text-lg font-semibold text-slate-900"
-              >
-                {cCopy.title}
-              </h2>
-              <button
-                type="button"
-                onClick={() => onOpenCMastery()}
-                className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-              >
-                {cCopy.roadmapLink}
-              </button>
-            </div>
-
-            <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3.5">
+        <div className="lg:col-span-5 space-y-6">
+          {/* Core C Mastery Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{cCopy.title}</CardTitle>
+              <CardAction>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={() => onOpenCMastery()}
+                  className="cursor-pointer"
+                >
+                  {cCopy.roadmapLink}
+                </Button>
+              </CardAction>
+              <CardDescription>{cCopy.strictTag}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3.5">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs text-slate-500">{cCopy.masteredLabel}</span>
-                <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                <span className="text-xs text-muted-foreground">{cCopy.masteredLabel}</span>
+                <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                   {cStats.masteredCount} / {cStats.totalTopics} ({cStats.pct}%)
                 </span>
               </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                <div
-                  className="h-full bg-[#1D4ED8] transition-all duration-300"
-                  style={{ width: `${cStats.pct}%` }}
-                />
-              </div>
+              <Progress value={cStats.pct} className="[&_[data-slot=progress-track]]:h-1.5" />
               <div className="space-y-0.5 pt-1">
-                <p className="text-[11px] font-medium text-slate-500">{cCopy.nextUpLabel}</p>
-                <p className="text-sm font-medium text-slate-900 truncate">
+                <p className="text-[11px] font-medium text-muted-foreground">{cCopy.nextUpLabel}</p>
+                <p className="text-sm font-medium text-foreground truncate">
                   {String(nextCTopic.sequence).padStart(2, '0')}. {nextCTopic.title[lang]}
                 </p>
-                <p className="text-xs text-slate-500">{cCopy.strictTag}</p>
               </div>
-              <button
+            </CardContent>
+            <CardFooter>
+              <Button
                 type="button"
+                size="sm"
                 onClick={() => onOpenCMastery(nextCTopic.id)}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-full cursor-pointer"
               >
                 <span>{cCopy.startBtn(nextCTopic.sequence)}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </section>
+                <ArrowRight className="size-3.5" />
+              </Button>
+            </CardFooter>
+          </Card>
 
-          {/* MAKAUT PYQ Exam Prep Compact Card */}
-          <section aria-labelledby="pyq-dashboard-heading" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 id="pyq-dashboard-heading" className="text-lg font-semibold text-slate-900">
-                {t.pyq.dashboardCardTitle}
-              </h2>
-              <button
-                type="button"
-                onClick={onOpenPyqPrep}
-                className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-              >
-                {t.pyq.dashboardCardBtn}
-              </button>
-            </div>
-
-            <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3.5">
-              <div className="grid grid-cols-2 gap-4 pb-3 border-b border-slate-100">
+          {/* MAKAUT PYQ Exam Prep Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.pyq.dashboardCardTitle}</CardTitle>
+              <CardAction>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={onOpenPyqPrep}
+                  className="cursor-pointer"
+                >
+                  {t.pyq.dashboardCardBtn}
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent className="space-y-3.5">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-slate-500">{t.pyq.statMastered}</p>
-                  <p className="mt-0.5 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+                  <p className="text-xs text-muted-foreground">{t.pyq.statMastered}</p>
+                  <p className="mt-0.5 font-mono text-lg font-semibold text-foreground tabular-nums">
                     {pyqStats.masteredCount} / {pyqStats.totalQuestions}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">{t.pyq.statHighYield}</p>
-                  <p className="mt-0.5 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+                  <p className="text-xs text-muted-foreground">{t.pyq.statHighYield}</p>
+                  <p className="mt-0.5 font-mono text-lg font-semibold text-foreground tabular-nums">
                     {pyqStats.highYieldMastered} / {pyqStats.highYieldTotal}
                   </p>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between gap-2 text-xs text-amber-900">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                  <span>{t.pyq.dashboardMisprintNote(pyqStats.misprintTotal)}</span>
-                </span>
+              <Separator />
+              <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
+                <ShieldAlert className="size-3.5 shrink-0" />
+                <span>{t.pyq.dashboardMisprintNote(pyqStats.misprintTotal)}</span>
               </div>
-
-              <button
+            </CardContent>
+            <CardFooter>
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={onOpenPyqPrep}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="w-full cursor-pointer"
               >
                 <span>{t.pyq.dashboardCardBtn}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </section>
+                <ArrowRight className="size-3.5" />
+              </Button>
+            </CardFooter>
+          </Card>
 
-          {/* What should I revisit? */}
-          <section aria-labelledby="revisit-heading" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 id="revisit-heading" className="text-lg font-semibold text-slate-900">
-                {t.dashboard.reviewConcepts}
-              </h2>
-              <button
-                type="button"
-                onClick={onOpenReview}
-                className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-              >
-                {t.dashboard.openReview}
-              </button>
-            </div>
-
-            {dueReviews.length === 0 ? (
-              <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-2">
-                <p className="text-sm font-medium text-slate-800">
-                  {t.dashboard.noReviewTitle}
-                </p>
-                <p className="text-xs leading-relaxed text-slate-600">
-                  {t.dashboard.noReviewDesc}
-                </p>
-                <button
+          {/* Review Concepts Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.dashboard.reviewConcepts}</CardTitle>
+              <CardAction>
+                <Button
                   type="button"
-                  onClick={() => onOpenLesson('refresher-loops')}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline pt-1 cursor-pointer"
+                  variant="link"
+                  size="xs"
+                  onClick={onOpenReview}
+                  className="cursor-pointer"
                 >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>{t.dashboard.loopsRefresherLink}</span>
-                </button>
-              </div>
-            ) : (
-              <div className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-100">
-                {dueReviews.slice(0, 3).map((q) => {
-                  const sourceLesson = getLessonById(q.lessonId);
-                  const sourceTitle = sourceLesson
-                    ? getLocalizedLesson(sourceLesson, lang).shortTitle
-                    : q.lessonTitle;
-                  return (
-                    <div
-                      key={q.id}
-                      className="p-4 flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-900 truncate">
-                          {q.concept}
-                        </p>
-                        <p className="text-xs text-slate-500 truncate">
-                          {t.dashboard.fromLesson} {sourceTitle}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={onOpenReview}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] hover:underline shrink-0 cursor-pointer"
+                  {t.dashboard.openReview}
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              {dueReviews.length === 0 ? (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-foreground">
+                    {t.dashboard.noReviewTitle}
+                  </p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {t.dashboard.noReviewDesc}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    onClick={() => onOpenLesson('refresher-loops')}
+                    className="px-0 cursor-pointer"
+                  >
+                    <BookOpen className="size-3.5" />
+                    <span>{t.dashboard.loopsRefresherLink}</span>
+                  </Button>
+                </div>
+              ) : (
+                <div className="divide-y divide-border -mx-4">
+                  {dueReviews.slice(0, 3).map((q) => {
+                    const sourceLesson = getLessonById(q.lessonId);
+                    const sourceTitle = sourceLesson
+                      ? getLocalizedLesson(sourceLesson, lang).shortTitle
+                      : q.lessonTitle;
+                    return (
+                      <div
+                        key={q.id}
+                        className="px-4 py-3 flex items-center justify-between gap-3"
                       >
-                        <RotateCcw className="w-3 h-3" />
-                        <span>{t.dashboard.practiceBtn}</span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">
+                            {q.concept}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {t.dashboard.fromLesson} {sourceTitle}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          onClick={onOpenReview}
+                          className="shrink-0 cursor-pointer"
+                        >
+                          <RotateCcw className="size-3" />
+                          <span>{t.dashboard.practiceBtn}</span>
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
-          {/* Badges & Streaks Compact Card */}
-          <section aria-labelledby="badges-summary-heading" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 id="badges-summary-heading" className="text-lg font-semibold text-slate-900">
-                {t.achievements.dashboardSectionTitle}
-              </h2>
-              <button
-                type="button"
-                onClick={onOpenAchievements}
-                className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-              >
-                {t.achievements.viewAllBtn}
-              </button>
-            </div>
-
-            <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
-              <div className="grid grid-cols-2 gap-4 pb-3 border-b border-slate-100">
+          {/* Badges & Streaks Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.achievements.dashboardSectionTitle}</CardTitle>
+              <CardAction>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={onOpenAchievements}
+                  className="cursor-pointer"
+                >
+                  {t.achievements.viewAllBtn}
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-slate-500">{t.achievements.currentStreak}</p>
-                  <p className="mt-0.5 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+                  <p className="text-xs text-muted-foreground">{t.achievements.currentStreak}</p>
+                  <p className="mt-0.5 font-mono text-lg font-semibold text-foreground tabular-nums">
                     {streak.currentStreak}{' '}
                     {streak.currentStreak === 1
                       ? t.achievements.daySingular
@@ -594,12 +625,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">{t.achievements.badgesEarned}</p>
-                  <p className="mt-0.5 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+                  <p className="text-xs text-muted-foreground">{t.achievements.badgesEarned}</p>
+                  <p className="mt-0.5 font-mono text-lg font-semibold text-foreground tabular-nums">
                     {earnedBadges.length} / {badges.length}
                   </p>
                 </div>
               </div>
+
+              <Separator />
 
               {earnedBadges.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
@@ -610,7 +643,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onClick={onOpenAchievements}
                       title={b.definition.copy[lang].title}
                       aria-label={b.definition.copy[lang].title}
-                      className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
+                      className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       <BadgeEmblem
                         icon={b.definition.icon}
@@ -626,8 +659,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {nextLockedBadge ? (
                 <div className="space-y-2">
                   <div className="flex items-baseline justify-between gap-2 text-xs">
-                    <span className="text-slate-500">{t.achievements.nextMilestoneLabel}</span>
-                    <span className="font-mono text-slate-600 tabular-nums">
+                    <span className="text-muted-foreground">
+                      {t.achievements.nextMilestoneLabel}
+                    </span>
+                    <span className="font-mono text-muted-foreground tabular-nums">
                       {nextLockedBadge.current} / {nextLockedBadge.target}{' '}
                       {nextLockedBadge.definition.copy[lang].unitLabel}
                     </span>
@@ -639,47 +674,45 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       unlocked={false}
                       size="sm"
                     />
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-sm font-medium text-slate-900 truncate">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <p className="text-sm font-medium text-foreground truncate">
                         {nextLockedBadge.definition.copy[lang].title}
                       </p>
-                      <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                        <div
-                          className="h-full bg-[#1D4ED8] transition-all duration-300"
-                          style={{ width: `${nextLockedBadge.pct}%` }}
-                        />
-                      </div>
+                      <Progress
+                        value={nextLockedBadge.pct}
+                        className="[&_[data-slot=progress-track]]:h-1.5"
+                      />
                     </div>
                   </div>
                 </div>
               ) : (
-                <p className="text-xs font-medium text-emerald-700">
+                <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                   {t.achievements.allEarnedNote}
                 </p>
               )}
-            </div>
-          </section>
+            </CardContent>
+          </Card>
 
           {/* Recent Activity */}
-          <section aria-labelledby="activity-heading" className="space-y-3">
-            <h2 id="activity-heading" className="text-lg font-semibold text-slate-900">
-              {t.dashboard.recentActivity}
-            </h2>
-            {state.recentActivity.length === 0 ? (
-              <p className="text-xs text-slate-500">{t.dashboard.noActivity}</p>
-            ) : (
-              <ul className="divide-y divide-slate-200 border-t border-slate-200">
-                {state.recentActivity.slice(0, 5).map((item) => (
-                  <li key={item.id} className="py-2.5 flex items-baseline justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm text-slate-800 truncate">{item.detail}</p>
-                      <p className="text-xs text-slate-500">{item.label}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.dashboard.recentActivity}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {state.recentActivity.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{t.dashboard.noActivity}</p>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {state.recentActivity.slice(0, 5).map((item) => (
+                    <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
+                      <p className="text-sm text-foreground truncate">{item.detail}</p>
+                      <p className="text-xs text-muted-foreground">{item.label}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

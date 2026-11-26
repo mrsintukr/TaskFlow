@@ -4,7 +4,8 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Menu, X } from 'lucide-react';
+import { Globe, Menu, Moon, Sun } from 'lucide-react';
+import { toast } from 'sonner';
 import { SYLLABUS_LESSONS, getLessonById } from './content/curriculum';
 import { C_MASTERY_TOPICS, getCTopicById } from './content/cMasteryBank';
 import {
@@ -31,7 +32,7 @@ import {
   saveCExplanationDraft,
 } from './lib/cMasteryEngine';
 import { LANGUAGE_OPTIONS } from './lib/i18n';
-import { BadgeDefinition, syncUnlockedBadges } from './lib/achievements';
+import { syncUnlockedBadges } from './lib/achievements';
 import {
   recordPyqMcqAttempt,
   recordPyqSubjectiveGrade,
@@ -45,6 +46,18 @@ import { LearnerState, Lesson, LessonStep, ReviewQuestion } from './types/curric
 import { ActiveMockExam, MockExamReport } from './types/mockExam';
 import { PyqQuestion, PyqStatus } from './types/pyq';
 import { CMasteryCheckResponse, CTopic } from './types/cMastery';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Toaster } from '@/components/ui/sonner';
 import { DashboardView } from './components/DashboardView';
 import { LearningPathTrack, LearningPathView } from './components/LearningPathView';
 import { LessonWorkspace } from './components/LessonWorkspace';
@@ -52,12 +65,26 @@ import { CTopicWorkspace } from './components/CTopicWorkspace';
 import { VisualizerLabView } from './components/VisualizerLabView';
 import { PyqPrepMode, PyqPrepView } from './components/PyqPrepView';
 import { ProgressHubView, ProgressSubtab } from './components/ProgressHubView';
-import { BadgeUnlockToast } from './components/BadgeUnlockToast';
 
 type AppView = 'dashboard' | 'path' | 'lesson' | 'c-topic' | 'visualizer' | 'pyq' | 'progress';
+type AppTheme = 'light' | 'dark';
+
+const THEME_STORAGE_KEY = 'dsa-mentor-theme';
+
+function loadInitialTheme(): AppTheme {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'dark' || stored === 'light') return stored;
+  } catch {
+    // ignore storage errors
+  }
+  return 'light';
+}
 
 export default function App() {
   const { lang, setLang, t } = useLanguage();
+  const [theme, setTheme] = useState<AppTheme>(() => loadInitialTheme());
   const [state, setState] = useState<LearnerState>(() => loadLearnerState());
   const [view, setView] = useState<AppView>(() => {
     if (typeof window !== 'undefined') {
@@ -83,29 +110,49 @@ export default function App() {
   const [cramFocusId, setCramFocusId] = useState<string | null>(null);
   const [progressSubtab, setProgressSubtab] = useState<ProgressSubtab>('review');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [toastQueue, setToastQueue] = useState<BadgeDefinition[]>([]);
+
+  // Sync shadcn .dark class on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   // Persist learner progress automatically
   useEffect(() => {
     saveLearnerState(state);
   }, [state]);
 
-  // Auto-dismiss active unlock toast after 7 seconds
-  const activeToastBadge = toastQueue[0] ?? null;
-  useEffect(() => {
-    if (!activeToastBadge) return;
-    const timer = window.setTimeout(() => {
-      setToastQueue((prev) => prev.slice(1));
-    }, 7000);
-    return () => window.clearTimeout(timer);
-  }, [activeToastBadge]);
+  const openProgress = useCallback((subtab: ProgressSubtab) => {
+    setProgressSubtab(subtab);
+    setView('progress');
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const applyWithBadges = (updater: (prev: LearnerState) => LearnerState) => {
     setState((prev) => {
       const updated = updater(prev);
       const { nextState, newlyUnlocked } = syncUnlockedBadges(updated);
       if (newlyUnlocked.length > 0) {
-        setToastQueue((q) => [...q, ...newlyUnlocked]);
+        newlyUnlocked.forEach((badge) => {
+          const copy = badge.copy[lang];
+          toast.success(`${t.achievements.toastEyebrow}: ${copy.title}`, {
+            description: copy.description,
+            action: {
+              label: t.achievements.toastViewAll,
+              onClick: () => openProgress('achievements'),
+            },
+          });
+        });
       }
       return nextState;
     });
@@ -236,13 +283,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const openProgress = (subtab: ProgressSubtab) => {
-    setProgressSubtab(subtab);
-    setView('progress');
-    setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
   const handleRecordReview = (question: ReviewQuestion, isCorrect: boolean) => {
     applyWithBadges((prev) => recordReviewAnswer(prev, question, isCorrect));
   };
@@ -322,7 +362,6 @@ export default function App() {
   const handleResetProgress = () => {
     const fresh = createInitialState();
     setState(fresh);
-    setToastQueue([]);
     setActiveLessonId(SYLLABUS_LESSONS[0].id);
     setActiveCTopicId(C_MASTERY_TOPICS[0].id);
   };
@@ -330,7 +369,6 @@ export default function App() {
   const handleImportProgress = (importedState: LearnerState) => {
     const { nextState } = syncUnlockedBadges(importedState);
     setState(nextState);
-    setToastQueue([]);
     setActiveLessonId(getNextRecommendedLesson(nextState).id);
     setActiveCTopicId(getNextUnlockedCTopic(nextState).id);
   };
@@ -346,148 +384,155 @@ export default function App() {
   const hasStartedAny = Object.keys(state.lessons).length > 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      {/* Top Navigation Bar */}
+      <header className="no-print sticky top-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4 lg:gap-8">
-          {/* Zone 1: Single-element Wordmark */}
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={() => navigateTo('dashboard')}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D4ED8] rounded-xs"
+            className="px-1.5 font-heading text-base font-semibold tracking-tight text-foreground hover:bg-transparent whitespace-nowrap shrink-0 cursor-pointer"
           >
             DSA Mentor
-          </button>
+          </Button>
 
-          {/* Zone 2: 4 clean single-line navigation links */}
+          {/* Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-1"
           >
             {navItems.map((item) => {
               const isActive =
                 view === item.id ||
                 ((view === 'lesson' || view === 'c-topic') && item.id === 'path');
               return (
-                <button
+                <Button
                   key={item.id}
                   type="button"
+                  variant={isActive ? 'secondary' : 'ghost'}
+                  size="sm"
                   onClick={() => navigateTo(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'border-[#1D4ED8] text-slate-900'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
-                  }`}
+                  className="whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {item.label}
-                </button>
+                </Button>
               );
             })}
           </nav>
 
-          {/* Zone 3: Language selector + 1 primary action + mobile menu */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div
-              className="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80"
-              role="group"
-              aria-label={t.nav.languageLabel}
+          {/* Actions: Language Tabs, Theme Toggle, Primary CTA, Mobile Sheet */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Tabs
+              value={lang}
+              onValueChange={(val) => setLang(val as typeof lang)}
+              className="hidden sm:flex"
             >
-              {LANGUAGE_OPTIONS.map((opt) => {
-                const active = lang === opt.code;
-                return (
-                  <button
+              <TabsList aria-label={t.nav.languageLabel} className="h-8">
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <TabsTrigger
                     key={opt.code}
-                    type="button"
-                    onClick={() => setLang(opt.code)}
-                    aria-pressed={active}
+                    value={opt.code}
                     title={opt.nativeLabel}
-                    className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                      active
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                    className="px-2 text-xs cursor-pointer"
                   >
                     {opt.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon-sm"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
               onClick={() => openLesson(recommendedLesson.id)}
-              className="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="whitespace-nowrap shrink-0 cursor-pointer"
             >
               {hasStartedAny ? t.nav.continueLesson : t.nav.startLesson}
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((o) => !o)}
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-              className="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {/* Mobile Navigation Sheet */}
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label="Open navigation menu"
+                    className="md:hidden cursor-pointer"
+                  />
+                }
+              >
+                <Menu className="size-4" />
+              </SheetTrigger>
+              <SheetContent side="right" className="w-72">
+                <SheetHeader>
+                  <SheetTitle>DSA Mentor</SheetTitle>
+                  <SheetDescription>{t.footer.left}</SheetDescription>
+                </SheetHeader>
+                <Separator />
+                <nav
+                  aria-label="Mobile navigation"
+                  className="flex flex-col gap-1 px-4"
+                >
+                  {navItems.map((item) => {
+                    const isActive =
+                      view === item.id ||
+                      ((view === 'lesson' || view === 'c-topic') && item.id === 'path');
+                    return (
+                      <Button
+                        key={item.id}
+                        type="button"
+                        variant={isActive ? 'secondary' : 'ghost'}
+                        onClick={() => navigateTo(item.id)}
+                        className="justify-start cursor-pointer"
+                      >
+                        {item.label}
+                      </Button>
+                    );
+                  })}
+                </nav>
+                <Separator />
+                <div className="px-4 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Globe className="size-3.5" />
+                    <span>{t.nav.languageLabel}</span>
+                  </div>
+                  <Tabs
+                    value={lang}
+                    onValueChange={(val) => setLang(val as typeof lang)}
+                  >
+                    <TabsList className="w-full">
+                      {LANGUAGE_OPTIONS.map((opt) => (
+                        <TabsTrigger
+                          key={opt.code}
+                          value={opt.code}
+                          className="flex-1 text-xs cursor-pointer"
+                        >
+                          {opt.shortLabel}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
+                  </Tabs>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-3"
-          >
-            <div className="flex flex-col gap-1">
-              {navItems.map((item) => {
-                const isActive = view === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigateTo(item.id)}
-                    className={`w-full text-left px-3 py-2.5 text-sm font-medium rounded-md cursor-pointer ${
-                      isActive
-                        ? 'bg-[#EFF6FF] text-[#1D4ED8]'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <Globe className="w-3.5 h-3.5" />
-                <span>{t.nav.languageLabel}</span>
-              </span>
-              <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80">
-                {LANGUAGE_OPTIONS.map((opt) => {
-                  const active = lang === opt.code;
-                  return (
-                    <button
-                      key={opt.code}
-                      type="button"
-                      onClick={() => setLang(opt.code)}
-                      aria-pressed={active}
-                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                        active
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {opt.shortLabel}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </nav>
-        )}
       </header>
 
       {/* Main Content Area */}
@@ -610,15 +655,11 @@ export default function App() {
         )}
       </main>
 
-      <BadgeUnlockToast
-        badge={activeToastBadge}
-        onViewAll={() => openProgress('achievements')}
-        onDismiss={() => setToastQueue((prev) => prev.slice(1))}
-      />
+      <Toaster theme={theme} position="bottom-right" richColors />
 
-      {/* Quiet Footer */}
-      <footer className="no-print border-t border-slate-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      {/* Footer */}
+      <footer className="no-print border-t border-border bg-card">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>{t.footer.left}</span>
           <span>{t.footer.right}</span>
         </div>

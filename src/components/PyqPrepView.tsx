@@ -39,6 +39,23 @@ import { ActiveMockExam, MockExamReport } from '../types/mockExam';
 import { CodeBlock } from './CodeBlock';
 import { MockExamView } from './MockExamView';
 import { CramSheetView } from './CramSheetView';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 
 export type PyqPrepMode = 'bank' | 'mock' | 'cram';
 
@@ -255,20 +272,20 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
   return (
     <div className="space-y-8">
       {/* Header + Exam Readiness Telemetry */}
-      <header className="no-print space-y-5 pb-6 border-b border-slate-200">
+      <header className="no-print space-y-5 pb-6 border-b border-border">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
-            <p className="text-xs font-medium text-[#1D4ED8]">{t.pyq.eyebrow}</p>
-            <h1 className="text-3xl font-semibold text-slate-900 tracking-tight">
+            <p className="text-xs font-medium text-primary">{t.pyq.eyebrow}</p>
+            <h1 className="text-3xl font-semibold text-foreground tracking-tight">
               {t.pyq.title}
             </h1>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-slate-600">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground">
               {t.pyq.subtitle}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            <span className="font-medium text-slate-500">{t.pyq.pdfSourcesLabel}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="font-medium text-muted-foreground">{t.pyq.pdfSourcesLabel}</span>
             {PYQ_PDF_SOURCES.map((pdf) => (
               <a
                 key={pdf.id}
@@ -276,9 +293,9 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={pdf.label}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border bg-card text-foreground hover:bg-muted transition-colors"
               >
-                <FileText className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <FileText className="w-3.5 h-3.5 text-primary" />
                 <span>{pdf.shortLabel}</span>
               </a>
             ))}
@@ -287,60 +304,55 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
 
         {/* 3-Way PYQ Prep Workspace Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80"
-            role="tablist"
-            aria-label="PYQ Prep workspace modes"
+          <Tabs
+            value={activeMode}
+            onValueChange={(val) => onChangeMode(val as PyqPrepMode)}
           >
-            {modeTabs.map((tab) => {
-              const isSelected = activeMode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => onChangeMode(tab.id)}
-                  className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    isSelected
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
+            <TabsList>
+              {modeTabs.map((tab) => (
+                <TabsTrigger key={tab.id} value={tab.id}>
                   {tab.label}
-                </button>
-              );
-            })}
-          </div>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
 
         {/* Four Compact Readiness Metrics (shown in PYQ Bank mode) */}
         {activeMode === 'bank' && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 pt-2">
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <p className="text-xs text-slate-500">{t.pyq.statMastered}</p>
-              <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
-                {stats.masteredCount} / {stats.totalQuestions}
-              </p>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <p className="text-xs text-slate-500">{t.pyq.statHighYield}</p>
-              <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
-                {stats.highYieldMastered} / {stats.highYieldTotal}
-              </p>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <p className="text-xs text-slate-500">{t.pyq.statGroupAAcc}</p>
-              <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
-                {stats.groupAAccuracyPct !== null ? `${stats.groupAAccuracyPct}%` : '—'}
-              </p>
-            </div>
-            <div className="rounded-lg border border-amber-200/80 bg-amber-50/40 p-4">
-              <p className="text-xs text-amber-900">{t.pyq.statMisprints}</p>
-              <p className="mt-1 font-mono text-xl font-semibold text-amber-950 tabular-nums">
-                {stats.misprintReviewed} / {stats.misprintTotal}
-              </p>
-            </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2">
+            <Card size="sm">
+              <CardContent className="space-y-1">
+                <p className="text-xs text-muted-foreground">{t.pyq.statMastered}</p>
+                <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                  {stats.masteredCount} / {stats.totalQuestions}
+                </p>
+              </CardContent>
+            </Card>
+            <Card size="sm">
+              <CardContent className="space-y-1">
+                <p className="text-xs text-muted-foreground">{t.pyq.statHighYield}</p>
+                <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                  {stats.highYieldMastered} / {stats.highYieldTotal}
+                </p>
+              </CardContent>
+            </Card>
+            <Card size="sm">
+              <CardContent className="space-y-1">
+                <p className="text-xs text-muted-foreground">{t.pyq.statGroupAAcc}</p>
+                <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                  {stats.groupAAccuracyPct !== null ? `${stats.groupAAccuracyPct}%` : '—'}
+                </p>
+              </CardContent>
+            </Card>
+            <Card size="sm" className="border-amber-500/35 bg-amber-500/5">
+              <CardContent className="space-y-1">
+                <p className="text-xs text-amber-800 dark:text-amber-300">{t.pyq.statMisprints}</p>
+                <p className="font-mono text-xl font-semibold text-amber-900 dark:text-amber-200 tabular-nums">
+                  {stats.misprintReviewed} / {stats.misprintTotal}
+                </p>
+              </CardContent>
+            </Card>
           </div>
         )}
       </header>
@@ -371,18 +383,19 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
       {activeMode === 'bank' && (
       <>
       {/* High-Yield Repeat Frequency & Unit Readiness Tracker */}
-      <section aria-labelledby="high-yield-heading" className="rounded-lg border border-slate-200 bg-white">
-        <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+      <Card className="py-0 gap-0">
+        <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-border">
           <div>
-            <h2 id="high-yield-heading" className="text-base font-semibold text-slate-900">
+            <h2 id="high-yield-heading" className="text-base font-semibold text-foreground">
               {t.pyq.highYieldTitle}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">{t.pyq.highYieldSubtitle}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{t.pyq.highYieldSubtitle}</p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setShowHighYieldPanel((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
           >
             <span>{showHighYieldPanel ? t.pyq.hideHighYield : t.pyq.showHighYield}</span>
             {showHighYieldPanel ? (
@@ -390,7 +403,7 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
             ) : (
               <ChevronDown className="w-3.5 h-3.5" />
             )}
-          </button>
+          </Button>
         </div>
 
         {showHighYieldPanel && (
@@ -409,29 +422,27 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                   }
                   className={`text-left rounded-lg border p-3.5 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-[#1D4ED8] bg-[#EFF6FF]/50'
-                      : 'border-slate-200 bg-slate-50/40 hover:bg-slate-50'
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border bg-muted/30 hover:bg-muted/60'
                   }`}
                 >
-                  <div className="flex items-baseline justify-between gap-2 text-xs text-slate-500 tabular-nums">
-                    <span className="font-medium text-slate-600">
+                  <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+                    <span className="font-medium">
                       {t.units.unitWord} {topic.unit}
                     </span>
-                    <span className="font-mono font-semibold text-[#1D4ED8]">
+                    <span className="font-mono font-semibold text-primary">
                       {t.pyq.appearancesLabel(topic.appearances)}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-slate-900 truncate">
+                  <p className="mt-1 text-sm font-semibold text-foreground truncate">
                     {topic.label[lang]}
                   </p>
-                  <div className="mt-2.5 space-y-1">
-                    <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                      <div
-                        className="h-full bg-emerald-600 transition-all duration-300"
-                        style={{ width: `${topic.masteryPct}%` }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 tabular-nums">
+                  <div className="mt-2.5 space-y-1.5">
+                    <Progress
+                      value={topic.masteryPct}
+                      className="[&_[data-slot=progress-track]]:h-1.5"
+                    />
+                    <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground tabular-nums">
                       <span>
                         {topic.masteredCount}/{topic.questionCount} {t.pyq.masteredLabel}
                       </span>
@@ -443,46 +454,27 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
             })}
           </div>
         )}
-      </section>
+      </Card>
 
       {/* Filter Bar */}
       <section aria-label="PYQ filters" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Group Tabs */}
-          <div
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80"
-            role="tablist"
-            aria-label="Filter by MAKAUT exam group"
+          <Tabs
+            value={filters.group}
+            onValueChange={(val) =>
+              setFilters((prev) => ({ ...prev, group: val as 'ALL' | PyqGroup }))
+            }
           >
-            {(
-              [
-                { id: 'ALL', label: t.pyq.groupAll },
-                { id: 'A', label: t.pyq.groupA },
-                { id: 'B', label: t.pyq.groupB },
-                { id: 'C', label: t.pyq.groupC },
-              ] as { id: 'ALL' | PyqGroup; label: string }[]
-            ).map((tab) => {
-              const active = filters.group === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilters((prev) => ({ ...prev, group: tab.id }))}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+            <TabsList>
+              <TabsTrigger value="ALL">{t.pyq.groupAll}</TabsTrigger>
+              <TabsTrigger value="A">{t.pyq.groupA}</TabsTrigger>
+              <TabsTrigger value="B">{t.pyq.groupB}</TabsTrigger>
+              <TabsTrigger value="C">{t.pyq.groupC}</TabsTrigger>
+            </TabsList>
+          </Tabs>
 
-          <span className="text-xs font-mono text-slate-500 tabular-nums">
+          <span className="text-xs font-mono text-muted-foreground tabular-nums">
             {t.pyq.matchingCount(filteredQuestions.length)}
           </span>
         </div>
@@ -499,7 +491,7 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                 unit: Number(e.target.value) as 0 | PyqUnit,
               }))
             }
-            className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
+            className="h-8 px-2.5 text-xs font-medium rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
           >
             <option value={0}>{t.units.allUnits}</option>
             <option value={1}>{t.units.unitWord} 1 · Intro & Searching</option>
@@ -518,7 +510,7 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                 year: e.target.value ? Number(e.target.value) : null,
               }))
             }
-            className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-[#1D4ED8] cursor-pointer font-mono tabular-nums"
+            className="h-8 px-2.5 text-xs font-medium rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer font-mono tabular-nums"
           >
             <option value="">{t.pyq.allYears}</option>
             {ALL_PYQ_YEARS.map((yr) => (
@@ -529,79 +521,81 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
           </select>
 
           {/* High-Yield Toggle */}
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={filters.highYieldOnly ? 'default' : 'outline'}
             aria-pressed={filters.highYieldOnly}
             onClick={() =>
               setFilters((prev) => ({ ...prev, highYieldOnly: !prev.highYieldOnly }))
             }
-            className={`px-3 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-              filters.highYieldOnly
-                ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
           >
             {t.pyq.highYieldToggle}
-          </button>
+          </Button>
 
           {/* Misprint Guard Toggle */}
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={filters.misprintOnly ? 'secondary' : 'outline'}
             aria-pressed={filters.misprintOnly}
             onClick={() =>
               setFilters((prev) => ({ ...prev, misprintOnly: !prev.misprintOnly }))
             }
-            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+            className={
               filters.misprintOnly
-                ? 'border-amber-400 bg-amber-50 text-amber-950'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
+                ? 'border-amber-500/50 bg-amber-500/15 text-amber-900 dark:text-amber-200 hover:bg-amber-500/20'
+                : ''
+            }
           >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
+            <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span>{t.pyq.misprintToggle}</span>
-          </button>
+          </Button>
 
           {/* Search input */}
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
+            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
               type="search"
               value={filters.search}
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, search: e.target.value }))
               }
               placeholder={t.pyq.searchPlaceholder}
-              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1D4ED8]"
+              className="pl-8 h-8 text-xs"
             />
           </div>
 
           {hasActiveFilters && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setFilters(DEFAULT_PYQ_FILTERS)}
-              className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{t.pyq.resetFilters}</span>
-            </button>
+            </Button>
           )}
         </div>
       </section>
 
       {/* Main Split Workspace */}
       {filteredQuestions.length === 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-10 text-center space-y-3">
-          <p className="text-base font-semibold text-slate-900">{t.pyq.emptyFilterTitle}</p>
-          <p className="text-sm text-slate-600 max-w-md mx-auto">{t.pyq.emptyFilterDesc}</p>
-          <button
-            type="button"
-            onClick={() => setFilters(DEFAULT_PYQ_FILTERS)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{t.pyq.resetFilters}</span>
-          </button>
-        </div>
+        <Card>
+          <CardContent className="p-10 text-center space-y-3">
+            <p className="text-base font-semibold text-foreground">{t.pyq.emptyFilterTitle}</p>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">{t.pyq.emptyFilterDesc}</p>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setFilters(DEFAULT_PYQ_FILTERS)}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{t.pyq.resetFilters}</span>
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Question Bank List */}
@@ -610,7 +604,7 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
               mobileDetailOpen ? 'hidden lg:block' : 'block'
             }`}
           >
-            <div className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-200 lg:max-h-[78vh] lg:overflow-y-auto">
+            <Card className="py-0 gap-0 divide-y divide-border lg:max-h-[78vh] lg:overflow-y-auto overflow-hidden">
               {filteredQuestions.map((q) => {
                 const isSelected = activeQuestion?.id === q.id;
                 const entry = state.pyqProgress?.[q.id];
@@ -625,14 +619,14 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                     aria-current={isSelected ? 'true' : undefined}
                     className={`w-full text-left p-4 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#EFF6FF]/60 border-l-2 border-l-[#1D4ED8]'
-                        : 'hover:bg-slate-50 border-l-2 border-l-transparent'
+                        ? 'bg-primary/10 border-l-2 border-l-primary'
+                        : 'hover:bg-muted/50 border-l-2 border-l-transparent'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-slate-500">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-muted-foreground">
                       <span>
                         Group {q.group} · {t.pyq.marksShort(q.marks)} · U{q.unit} ·{' '}
-                        <span className={highYield ? 'text-[#1D4ED8] font-semibold' : ''}>
+                        <span className={highYield ? 'text-primary font-semibold' : ''}>
                           {t.pyq.repeatedTimes(q.years.length)}
                         </span>
                       </span>
@@ -640,36 +634,36 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                       <span className="inline-flex items-center gap-1.5 shrink-0">
                         {q.organizerCorrection && (
                           <ShieldAlert
-                            className="w-3.5 h-3.5 text-amber-700"
+                            className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"
                             aria-label="Organizer Misprint Guard"
                           />
                         )}
                         {status === 'mastered' && (
                           <CheckCircle2
-                            className="w-3.5 h-3.5 text-emerald-700"
+                            className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"
                             aria-label={t.pyq.masteredLabel}
                           />
                         )}
                         {status === 'needs_review' && (
                           <Flag
-                            className="w-3.5 h-3.5 text-amber-700"
+                            className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"
                             aria-label={t.pyq.needsReviewLabel}
                           />
                         )}
                       </span>
                     </div>
 
-                    <p className="mt-1.5 text-sm font-medium text-slate-900 line-clamp-2 leading-snug">
+                    <p className="mt-1.5 text-sm font-medium text-foreground line-clamp-2 leading-snug">
                       {q.prompt[lang]}
                     </p>
 
-                    <p className="mt-1.5 text-[11px] text-slate-500 truncate font-mono tabular-nums">
+                    <p className="mt-1.5 text-[11px] text-muted-foreground truncate font-mono tabular-nums">
                       {q.topicLabel[lang]} · {q.years.slice(-4).join(', ')}
                     </p>
                   </button>
                 );
               })}
-            </div>
+            </Card>
           </div>
 
           {/* Right Column: Practice Studio */}
@@ -680,38 +674,49 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
               }`}
             >
               {/* Mobile back button */}
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setMobileDetailOpen(false)}
-                className="lg:hidden inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                className="lg:hidden"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t.pyq.backToList}</span>
-              </button>
+              </Button>
 
-              <article className="rounded-lg border border-slate-200 bg-white p-5 sm:p-7 space-y-6">
-                {/* Question Metadata Header (Zero-pill typographic strip) */}
-                <header className="space-y-2.5 pb-4 border-b border-slate-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums text-slate-500">
-                    <span>
-                      <strong className="text-slate-900 font-semibold">
-                        Group {activeQuestion.group}
-                      </strong>{' '}
-                      · {t.pyq.marksShort(activeQuestion.marks)} · {t.units.unitWord}{' '}
-                      {activeQuestion.unit} ·{' '}
-                      <span className="text-[#1D4ED8] font-semibold">
+              <Card>
+                {/* Question Metadata Header */}
+                <CardHeader className="space-y-2.5 pb-4 border-b border-border">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary" className="font-mono text-[11px]">
+                        Group {activeQuestion.group} · {t.pyq.marksShort(activeQuestion.marks)}
+                      </Badge>
+                      <span>
+                        {t.units.unitWord} {activeQuestion.unit}
+                      </span>
+                      <span>·</span>
+                      <span className="text-primary font-semibold">
                         {t.pyq.repeatedTimes(activeQuestion.years.length)}
                       </span>
-                    </span>
+                    </div>
 
-                    <span
-                      className={`font-sans font-medium ${
+                    <Badge
+                      variant={
                         activeEntry?.status === 'mastered'
-                          ? 'text-emerald-700'
+                          ? 'secondary'
                           : activeEntry?.status === 'needs_review'
-                            ? 'text-amber-800'
-                            : 'text-slate-400'
-                      }`}
+                            ? 'outline'
+                            : 'outline'
+                      }
+                      className={
+                        activeEntry?.status === 'mastered'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                          : activeEntry?.status === 'needs_review'
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                            : 'text-muted-foreground'
+                      }
                     >
                       {activeEntry?.status === 'mastered'
                         ? t.pyq.masteredLabel
@@ -721,461 +726,483 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                       {activeEntry?.bestScore !== undefined && activeQuestion.group !== 'A'
                         ? ` (${activeEntry.bestScore}/${activeQuestion.marks})`
                         : ''}
-                    </span>
+                    </Badge>
                   </div>
 
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 leading-snug whitespace-pre-line">
+                  <CardTitle className="text-lg sm:text-xl font-semibold leading-snug whitespace-pre-line">
                     {activeQuestion.prompt[lang]}
-                  </h2>
+                  </CardTitle>
 
-                  <p className="text-xs text-slate-500 font-mono tabular-nums">
+                  <CardDescription className="text-xs font-mono tabular-nums">
                     MAKAUT Years: {activeQuestion.years.join(', ')} · {activeQuestion.sourceRef}
-                  </p>
-                </header>
+                  </CardDescription>
+                </CardHeader>
 
-                {activeQuestion.codeSnippet && (
-                  <CodeBlock code={activeQuestion.codeSnippet} />
-                )}
+                <CardContent className="space-y-6">
+                  {activeQuestion.codeSnippet && (
+                    <CodeBlock code={activeQuestion.codeSnippet} />
+                  )}
 
-                {/* GROUP A: Interactive 1-Mark MCQ Flow */}
-                {activeQuestion.group === 'A' && activeQuestion.options && (
-                  <form onSubmit={handleCheckMcq} className="space-y-4">
-                    {activeQuestion.organizerCorrection && !mcqChecked && (
-                      <div className="rounded-lg border border-amber-200 bg-amber-50/50 px-3.5 py-2.5 flex items-center gap-2 text-xs text-amber-950">
-                        <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
-                        <span>
-                          {lang === 'bn'
-                            ? 'Exam Misprint Guard সক্রিয়: আগে নিজে উত্তর দিন, তারপর Organizer বইয়ের ভুল-উত্তর সংশোধন দেখুন।'
-                            : lang === 'hinglish'
-                              ? 'Exam Misprint Guard active: pehle khud attempt karo, check karne ke baad Organizer ka printed typo dikhega.'
-                              : 'Exam Misprint Guard attached: attempt the MCQ first to see the Organizer answer-key correction.'}
-                        </span>
-                      </div>
-                    )}
+                  {/* GROUP A: Interactive 1-Mark MCQ Flow */}
+                  {activeQuestion.group === 'A' && activeQuestion.options && (
+                    <form onSubmit={handleCheckMcq} className="space-y-4">
+                      {activeQuestion.organizerCorrection && !mcqChecked && (
+                        <Alert className="border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200">
+                          <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                          <AlertDescription className="text-xs text-amber-900 dark:text-amber-200">
+                            {lang === 'bn'
+                              ? 'Exam Misprint Guard সক্রিয়: আগে নিজে উত্তর দিন, তারপর Organizer বইয়ের ভুল-উত্তর সংশোধন দেখুন।'
+                              : lang === 'hinglish'
+                                ? 'Exam Misprint Guard active: pehle khud attempt karo, check karne ke baad Organizer ka printed typo dikhega.'
+                                : 'Exam Misprint Guard attached: attempt the MCQ first to see the Organizer answer-key correction.'}
+                          </AlertDescription>
+                        </Alert>
+                      )}
 
-                    <fieldset className="space-y-2">
-                      <legend className="sr-only">MAKAUT Group A options</legend>
-                      {activeQuestion.options.map((opt, idx) => {
-                        const selected = mcqChoice === idx;
-                        const isRight = activeQuestion.correctOptionIndex === idx;
-                        let style = 'border-slate-200 bg-white hover:bg-slate-50';
-                        if (mcqChecked) {
-                          if (isRight) {
-                            style = 'border-emerald-300 bg-emerald-50/60';
-                          } else if (selected && !isRight) {
-                            style = 'border-rose-300 bg-rose-50/60';
+                      <RadioGroup
+                        value={mcqChoice !== null ? String(mcqChoice) : ''}
+                        onValueChange={(val) => {
+                          setMcqChoice(Number(val));
+                          setMcqChecked(false);
+                        }}
+                        className="space-y-2"
+                        aria-label="MAKAUT Group A options"
+                      >
+                        {activeQuestion.options.map((opt, idx) => {
+                          const selected = mcqChoice === idx;
+                          const isRight = activeQuestion.correctOptionIndex === idx;
+                          const itemId = `pyq-mcq-${activeQuestion.id}-${idx}`;
+                          let style = 'border-border bg-card hover:bg-muted/50';
+                          if (mcqChecked) {
+                            if (isRight) {
+                              style = 'border-emerald-500/50 bg-emerald-500/10';
+                            } else if (selected && !isRight) {
+                              style = 'border-destructive/50 bg-destructive/10';
+                            }
+                          } else if (selected) {
+                            style = 'border-primary bg-primary/10';
                           }
-                        } else if (selected) {
-                          style = 'border-[#1D4ED8] bg-[#EFF6FF]/60';
-                        }
 
-                        return (
-                          <label
-                            key={opt.label}
-                            className={`flex items-start gap-3 p-3.5 rounded-lg border transition-colors cursor-pointer ${style}`}
-                          >
-                            <input
-                              type="radio"
-                              name={`pyq-mcq-${activeQuestion.id}`}
-                              checked={selected}
-                              onChange={() => {
-                                setMcqChoice(idx);
-                                setMcqChecked(false);
-                              }}
-                              className="mt-1 h-4 w-4 accent-[#1D4ED8] shrink-0"
-                            />
-                            <span className="text-sm text-slate-900 leading-relaxed">
-                              <span className="font-mono font-semibold text-slate-500 mr-2">
-                                ({opt.label})
+                          return (
+                            <Label
+                              key={opt.label}
+                              htmlFor={itemId}
+                              className={`flex items-start gap-3 p-3.5 rounded-lg border transition-colors cursor-pointer font-normal ${style}`}
+                            >
+                              <RadioGroupItem
+                                id={itemId}
+                                value={String(idx)}
+                                className="mt-0.5 shrink-0"
+                              />
+                              <span className="text-sm text-foreground leading-relaxed">
+                                <span className="font-mono font-semibold text-muted-foreground mr-2">
+                                  ({opt.label})
+                                </span>
+                                {opt.text}
                               </span>
-                              {opt.text}
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </fieldset>
+                            </Label>
+                          );
+                        })}
+                      </RadioGroup>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                      <button
-                        type="submit"
-                        disabled={mcqChoice === null}
-                        className="px-4 py-2 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                      >
-                        {t.pyq.checkMcqBtn}
-                      </button>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Button
+                          type="submit"
+                          disabled={mcqChoice === null}
+                        >
+                          {t.pyq.checkMcqBtn}
+                        </Button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleAiAssist('explain')}
-                        disabled={aiLoadingMode !== null}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                        <span>{t.pyq.explainAiBtn}</span>
-                      </button>
-                    </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleAiAssist('explain')}
+                          disabled={aiLoadingMode !== null}
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-primary" />
+                          <span>{t.pyq.explainAiBtn}</span>
+                        </Button>
+                      </div>
 
-                    {mcqChecked && (
-                      <div
-                        role="status"
-                        aria-live="polite"
-                        className={`rounded-lg border p-4 space-y-2 ${
-                          mcqChoice === activeQuestion.correctOptionIndex
-                            ? 'border-emerald-200 bg-emerald-50/50'
-                            : 'border-rose-200 bg-rose-50/50'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
+                      {mcqChecked && (
+                        <Alert
+                          variant={
+                            mcqChoice === activeQuestion.correctOptionIndex
+                              ? 'default'
+                              : 'destructive'
+                          }
+                          className={
+                            mcqChoice === activeQuestion.correctOptionIndex
+                              ? 'border-emerald-500/40 bg-emerald-500/10'
+                              : ''
+                          }
+                        >
                           {mcqChoice === activeQuestion.correctOptionIndex ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                           ) : (
-                            <AlertCircle className="w-4 h-4 text-rose-700 shrink-0" />
+                            <AlertCircle className="h-4 w-4" />
                           )}
-                          <span
-                            className={`text-sm font-semibold ${
+                          <AlertTitle
+                            className={
                               mcqChoice === activeQuestion.correctOptionIndex
-                                ? 'text-emerald-900'
-                                : 'text-rose-900'
-                            }`}
+                                ? 'text-emerald-800 dark:text-emerald-300'
+                                : ''
+                            }
                           >
                             {mcqChoice === activeQuestion.correctOptionIndex
                               ? t.pyq.correctMcq
                               : t.pyq.incorrectMcq}
-                          </span>
-                        </div>
-                        <p className="text-sm text-slate-800 leading-relaxed">
-                          {activeQuestion.modelAnswerSummary[lang]}
-                        </p>
-                      </div>
-                    )}
-                  </form>
-                )}
-
-                {/* GROUP B & C: Subjective Exam Answer Composer + AI Grader */}
-                {activeQuestion.group !== 'A' && (
-                  <div className="space-y-4">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor={`pyq-answer-${activeQuestion.id}`}
-                          className="text-xs font-semibold text-slate-700"
-                        >
-                          {t.pyq.yourAnswerLabel}
-                        </label>
-                        <span className="text-[11px] font-mono text-slate-400 tabular-nums">
-                          {t.pyq.charCount(draftText.length, 3000)}
-                        </span>
-                      </div>
-                      <textarea
-                        id={`pyq-answer-${activeQuestion.id}`}
-                        rows={7}
-                        maxLength={3000}
-                        value={draftText}
-                        onChange={(e) => {
-                          setDraftText(e.target.value);
-                          onSaveDraft(activeQuestion.id, e.target.value);
-                          setAiError(null);
-                        }}
-                        placeholder={t.pyq.answerPlaceholder}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 leading-relaxed focus:outline-none focus:border-[#1D4ED8] font-sans"
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handleAiAssist('grade')}
-                        disabled={aiLoadingMode !== null}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-50 transition-colors cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4" />
-                        <span>{t.pyq.gradeAiBtn}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleAiAssist('explain')}
-                        disabled={aiLoadingMode !== null}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer"
-                      >
-                        <span>{t.pyq.explainAiBtn}</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* AI Loading State */}
-                {aiLoadingMode && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2.5 animate-pulse"
-                  >
-                    <p className="text-xs font-medium text-[#1D4ED8]">
-                      {aiLoadingMode === 'grade' ? t.pyq.gradingBusy : t.pyq.explainingBusy}
-                    </p>
-                    <div className="h-3 w-3/4 rounded bg-slate-200" />
-                    <div className="h-3 w-1/2 rounded bg-slate-200" />
-                  </div>
-                )}
-
-                {/* AI Error Recovery Banner */}
-                {aiError && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-rose-200 bg-rose-50/60 p-3.5 flex items-start gap-2.5 text-xs text-rose-900"
-                  >
-                    <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{aiError}</span>
-                  </div>
-                )}
-
-                {/* Structured AI Rubric Evaluation / Step-by-Step Walkthrough */}
-                {aiResult && (
-                  <section
-                    aria-label="AI Evaluation"
-                    className="rounded-lg border border-blue-200 bg-[#EFF6FF]/40 p-5 space-y-4"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-blue-200/70">
-                      <h3 className="text-sm font-semibold text-slate-900">
-                        {aiResult.scoreOutOf !== null
-                          ? t.pyq.aiResultHeading
-                          : t.pyq.aiWalkthroughHeading}
-                      </h3>
-                      <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
-                        {aiResult.scoreOutOf !== null && (
-                          <span className="font-semibold text-[#1D4ED8] text-sm">
-                            {aiResult.scoreOutOf} / {aiResult.maxMarks}
-                          </span>
-                        )}
-                        <span className="text-slate-600 font-sans font-medium">
-                          · {t.pyq.verdicts[aiResult.verdict]}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                      {aiResult.strengths.length > 0 && (
-                        <div className="space-y-1.5">
-                          <p className="font-semibold text-emerald-800">{t.pyq.aiStrengths}</p>
-                          <ul className="space-y-1 list-disc pl-4 text-slate-700 leading-relaxed">
-                            {aiResult.strengths.map((s, idx) => (
-                              <li key={idx}>{s}</li>
-                            ))}
-                          </ul>
-                        </div>
+                          </AlertTitle>
+                          <AlertDescription className="text-foreground/90 leading-relaxed">
+                            {activeQuestion.modelAnswerSummary[lang]}
+                          </AlertDescription>
+                        </Alert>
                       )}
-                      {aiResult.missingPoints.length > 0 && (
-                        <div className="space-y-1.5">
-                          <p className="font-semibold text-rose-800">
-                            {aiResult.scoreOutOf !== null ? t.pyq.aiMissing : t.pyq.aiPitfalls}
-                          </p>
-                          <ul className="space-y-1 list-disc pl-4 text-slate-700 leading-relaxed">
-                            {aiResult.missingPoints.map((m, idx) => (
-                              <li key={idx}>{m}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5 text-sm">
-                      <p className="text-xs font-semibold text-slate-700">
-                        {t.pyq.aiStepFeedback}
-                      </p>
-                      <p className="text-slate-800 leading-relaxed whitespace-pre-line">
-                        {aiResult.stepByStepFeedback}
-                      </p>
-                    </div>
-
-                    <div className="rounded-md border border-slate-200 bg-white p-3.5 space-y-1">
-                      <p className="text-xs font-semibold text-slate-700">{t.pyq.aiOutline}</p>
-                      <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-                        {aiResult.modelAnswerOutline}
-                      </p>
-                    </div>
-
-                    <p className="text-xs text-slate-700">
-                      <strong className="text-slate-900">{t.pyq.aiExamTip}:</strong>{' '}
-                      {aiResult.examTip}
-                    </p>
-                  </section>
-                )}
-
-                {/* Exam Misprint Guard Callout (Always visible on Group B/C or after checking/opening solution on Group A) */}
-                {activeQuestion.organizerCorrection &&
-                  (activeQuestion.group !== 'A' || mcqChecked || showModelSolution) && (
-                    <aside
-                      aria-label={t.pyq.misprintGuardTitle}
-                      className="rounded-lg border border-amber-300 bg-[#FFFBEB] p-4 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <ShieldAlert className="w-4 h-4 text-amber-800 shrink-0" />
-                          <h3 className="text-xs font-semibold text-amber-950">
-                            {t.pyq.misprintGuardTitle}
-                          </h3>
-                        </div>
-                        <span className="text-[11px] font-mono text-amber-800">
-                          {activeQuestion.organizerCorrection.citation}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-                        <div className="rounded-md border border-amber-200/80 bg-white/80 p-2.5">
-                          <p className="font-medium text-rose-800">{t.pyq.misprintPrinted}</p>
-                          <p className="mt-0.5 text-slate-800">
-                            {activeQuestion.organizerCorrection.printedAnswer[lang]}
-                          </p>
-                        </div>
-                        <div className="rounded-md border border-emerald-200 bg-white/80 p-2.5">
-                          <p className="font-medium text-emerald-800">
-                            {t.pyq.misprintVerified}
-                          </p>
-                          <p className="mt-0.5 text-slate-900 font-medium">
-                            {activeQuestion.organizerCorrection.verifiedAnswer[lang]}
-                          </p>
-                        </div>
-                      </div>
-
-                      <p className="text-xs leading-relaxed text-amber-950">
-                        {activeQuestion.organizerCorrection.explanation[lang]}
-                      </p>
-                    </aside>
+                    </form>
                   )}
 
-                {/* Toggleable Verified Model Solution & Marking Scheme */}
-                <div className="pt-2 border-t border-slate-200 space-y-4">
-                  <button
-                    type="button"
-                    onClick={() => setShowModelSolution((v) => !v)}
-                    aria-expanded={showModelSolution}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
-                  >
-                    <span>
-                      {showModelSolution
-                        ? t.pyq.hideModelSolution
-                        : t.pyq.showModelSolution}
-                    </span>
-                    {showModelSolution ? (
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    ) : (
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-
-                  {showModelSolution && (
-                    <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+                  {/* GROUP B & C: Subjective Exam Answer Composer + AI Grader */}
+                  {activeQuestion.group !== 'A' && (
+                    <div className="space-y-4">
                       <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wide">
-                            {t.pyq.modelSolutionHeading}
+                        <div className="flex items-center justify-between gap-2">
+                          <Label
+                            htmlFor={`pyq-answer-${activeQuestion.id}`}
+                            className="text-xs font-semibold"
+                          >
+                            {t.pyq.yourAnswerLabel}
+                          </Label>
+                          <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                            {t.pyq.charCount(draftText.length, 3000)}
+                          </span>
+                        </div>
+                        <Textarea
+                          id={`pyq-answer-${activeQuestion.id}`}
+                          rows={7}
+                          maxLength={3000}
+                          value={draftText}
+                          onChange={(e) => {
+                            setDraftText(e.target.value);
+                            onSaveDraft(activeQuestion.id, e.target.value);
+                            setAiError(null);
+                          }}
+                          placeholder={t.pyq.answerPlaceholder}
+                          className="leading-relaxed"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <Button
+                          type="button"
+                          onClick={() => handleAiAssist('grade')}
+                          disabled={aiLoadingMode !== null}
+                        >
+                          <Sparkles className="w-4 h-4" />
+                          <span>{t.pyq.gradeAiBtn}</span>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => handleAiAssist('explain')}
+                          disabled={aiLoadingMode !== null}
+                        >
+                          <span>{t.pyq.explainAiBtn}</span>
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* AI Loading State */}
+                  {aiLoadingMode && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-lg border border-border bg-muted/50 p-4 space-y-2.5 animate-pulse"
+                    >
+                      <p className="text-xs font-medium text-primary">
+                        {aiLoadingMode === 'grade' ? t.pyq.gradingBusy : t.pyq.explainingBusy}
+                      </p>
+                      <div className="h-3 w-3/4 rounded bg-muted" />
+                      <div className="h-3 w-1/2 rounded bg-muted" />
+                    </div>
+                  )}
+
+                  {/* AI Error Recovery Banner */}
+                  {aiError && (
+                    <Alert variant="destructive">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription className="text-xs leading-relaxed">
+                        {aiError}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
+                  {/* Structured AI Rubric Evaluation / Step-by-Step Walkthrough */}
+                  {aiResult && (
+                    <Card
+                      aria-label="AI Evaluation"
+                      className="border-primary/30 bg-primary/5"
+                      size="sm"
+                    >
+                      <CardContent className="space-y-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-primary/20">
+                          <h3 className="text-sm font-semibold text-foreground">
+                            {aiResult.scoreOutOf !== null
+                              ? t.pyq.aiResultHeading
+                              : t.pyq.aiWalkthroughHeading}
                           </h3>
-                          {activeQuestion.complexityNote && (
-                            <span className="text-xs font-mono text-[#1D4ED8]">
-                              {activeQuestion.complexityNote}
-                            </span>
+                          <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
+                            {aiResult.scoreOutOf !== null && (
+                              <span className="font-semibold text-primary text-sm">
+                                {aiResult.scoreOutOf} / {aiResult.maxMarks}
+                              </span>
+                            )}
+                            <Badge variant="secondary" className="font-sans">
+                              {t.pyq.verdicts[aiResult.verdict]}
+                            </Badge>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                          {aiResult.strengths.length > 0 && (
+                            <div className="space-y-1.5">
+                              <p className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                {t.pyq.aiStrengths}
+                              </p>
+                              <ul className="space-y-1 list-disc pl-4 text-foreground/85 leading-relaxed">
+                                {aiResult.strengths.map((s, idx) => (
+                                  <li key={idx}>{s}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {aiResult.missingPoints.length > 0 && (
+                            <div className="space-y-1.5">
+                              <p className="font-semibold text-destructive">
+                                {aiResult.scoreOutOf !== null ? t.pyq.aiMissing : t.pyq.aiPitfalls}
+                              </p>
+                              <ul className="space-y-1 list-disc pl-4 text-foreground/85 leading-relaxed">
+                                {aiResult.missingPoints.map((m, idx) => (
+                                  <li key={idx}>{m}</li>
+                                ))}
+                              </ul>
+                            </div>
                           )}
                         </div>
-                        <p className="text-sm text-slate-800 leading-relaxed">
-                          {activeQuestion.modelAnswerSummary[lang]}
-                        </p>
-                      </div>
 
-                      <div className="space-y-1.5">
-                        <p className="text-xs font-semibold text-slate-700">
-                          {t.pyq.workedStepsHeading}
-                        </p>
-                        <ol className="space-y-1.5 list-decimal pl-5 text-sm text-slate-800 leading-relaxed">
-                          {activeQuestion.workedSteps[lang].map((stepText, idx) => (
-                            <li key={idx}>{stepText}</li>
-                          ))}
-                        </ol>
-                      </div>
-
-                      {activeQuestion.cCodeSolution && (
-                        <div className="space-y-1.5">
-                          <p className="text-xs font-semibold text-slate-700">
-                            {t.pyq.cSolutionHeading}
+                        <div className="space-y-1.5 text-sm">
+                          <p className="text-xs font-semibold text-muted-foreground">
+                            {t.pyq.aiStepFeedback}
                           </p>
-                          <CodeBlock code={activeQuestion.cCodeSolution} />
+                          <p className="text-foreground leading-relaxed whitespace-pre-line">
+                            {aiResult.stepByStepFeedback}
+                          </p>
                         </div>
+
+                        <div className="rounded-md border border-border bg-card p-3.5 space-y-1">
+                          <p className="text-xs font-semibold text-foreground">{t.pyq.aiOutline}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">
+                            {aiResult.modelAnswerOutline}
+                          </p>
+                        </div>
+
+                        <p className="text-xs text-muted-foreground">
+                          <strong className="text-foreground">{t.pyq.aiExamTip}:</strong>{' '}
+                          {aiResult.examTip}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Exam Misprint Guard Callout */}
+                  {activeQuestion.organizerCorrection &&
+                    (activeQuestion.group !== 'A' || mcqChecked || showModelSolution) && (
+                      <Card
+                        aria-label={t.pyq.misprintGuardTitle}
+                        className="border-amber-500/40 bg-amber-500/10"
+                        size="sm"
+                      >
+                        <CardContent className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                              <h3 className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                                {t.pyq.misprintGuardTitle}
+                              </h3>
+                            </div>
+                            <span className="text-[11px] font-mono text-amber-800 dark:text-amber-300">
+                              {activeQuestion.organizerCorrection.citation}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                            <div className="rounded-md border border-amber-500/30 bg-card p-2.5">
+                              <p className="font-medium text-destructive">{t.pyq.misprintPrinted}</p>
+                              <p className="mt-0.5 text-foreground">
+                                {activeQuestion.organizerCorrection.printedAnswer[lang]}
+                              </p>
+                            </div>
+                            <div className="rounded-md border border-emerald-500/30 bg-card p-2.5">
+                              <p className="font-medium text-emerald-700 dark:text-emerald-400">
+                                {t.pyq.misprintVerified}
+                              </p>
+                              <p className="mt-0.5 text-foreground font-medium">
+                                {activeQuestion.organizerCorrection.verifiedAnswer[lang]}
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="text-xs leading-relaxed text-amber-950 dark:text-amber-100">
+                            {activeQuestion.organizerCorrection.explanation[lang]}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                  {/* Toggleable Verified Model Solution & Marking Scheme */}
+                  <div className="pt-2 border-t border-border space-y-4">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowModelSolution((v) => !v)}
+                      aria-expanded={showModelSolution}
+                      className="text-primary px-0 hover:bg-transparent hover:underline"
+                    >
+                      <span>
+                        {showModelSolution
+                          ? t.pyq.hideModelSolution
+                          : t.pyq.showModelSolution}
+                      </span>
+                      {showModelSolution ? (
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      )}
+                    </Button>
+
+                    {showModelSolution && (
+                      <div className="rounded-lg border border-border bg-muted/40 p-4 sm:p-5 space-y-4">
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                              {t.pyq.modelSolutionHeading}
+                            </h3>
+                            {activeQuestion.complexityNote && (
+                              <Badge variant="outline" className="font-mono text-xs text-primary">
+                                {activeQuestion.complexityNote}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-foreground/90 leading-relaxed">
+                            {activeQuestion.modelAnswerSummary[lang]}
+                          </p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-semibold text-muted-foreground">
+                            {t.pyq.workedStepsHeading}
+                          </p>
+                          <ol className="space-y-1.5 list-decimal pl-5 text-sm text-foreground/90 leading-relaxed">
+                            {activeQuestion.workedSteps[lang].map((stepText, idx) => (
+                              <li key={idx}>{stepText}</li>
+                            ))}
+                          </ol>
+                        </div>
+
+                        {activeQuestion.cCodeSolution && (
+                          <div className="space-y-1.5">
+                            <p className="text-xs font-semibold text-muted-foreground">
+                              {t.pyq.cSolutionHeading}
+                            </p>
+                            <CodeBlock code={activeQuestion.cCodeSolution} />
+                          </div>
+                        )}
+
+                        <Separator />
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-semibold text-muted-foreground">
+                            {t.pyq.rubricHeading} ({activeQuestion.marks}M)
+                          </p>
+                          <ul className="space-y-1 list-disc pl-5 text-xs text-muted-foreground">
+                            {activeQuestion.rubricPoints.map((pt, idx) => (
+                              <li key={idx}>{pt}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Mastery Controls + Concept Deep-Links Footer */}
+                  <footer className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={activeEntry?.status === 'mastered' ? 'secondary' : 'outline'}
+                        onClick={() => onSetStatus(activeQuestion, 'mastered')}
+                        className={
+                          activeEntry?.status === 'mastered'
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : ''
+                        }
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{t.pyq.markMasteredBtn}</span>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={activeEntry?.status === 'needs_review' ? 'secondary' : 'outline'}
+                        onClick={() => onSetStatus(activeQuestion, 'needs_review')}
+                        className={
+                          activeEntry?.status === 'needs_review'
+                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : ''
+                        }
+                      >
+                        <Flag className="w-3.5 h-3.5" />
+                        <span>{t.pyq.flagRevisionBtn}</span>
+                      </Button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs">
+                      {activeLessonLoc && (
+                        <Button
+                          type="button"
+                          variant="link"
+                          size="xs"
+                          onClick={() => onOpenLesson(activeQuestion.lessonId)}
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>
+                            {t.pyq.openLessonBtn}: {activeLessonLoc.shortTitle}
+                          </span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Button>
                       )}
 
-                      <div className="space-y-1.5 pt-2 border-t border-slate-200/80">
-                        <p className="text-xs font-semibold text-slate-700">
-                          {t.pyq.rubricHeading} ({activeQuestion.marks}M)
-                        </p>
-                        <ul className="space-y-1 list-disc pl-5 text-xs text-slate-700">
-                          {activeQuestion.rubricPoints.map((pt, idx) => (
-                            <li key={idx}>{pt}</li>
-                          ))}
-                        </ul>
-                      </div>
+                      {activeQuestion.visualizerId && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          onClick={() =>
+                            onOpenVisualizerTemplate(activeQuestion.visualizerId!)
+                          }
+                        >
+                          <PlayCircle className="w-3.5 h-3.5 text-primary" />
+                          <span>{t.pyq.openVisualizerBtn}</span>
+                        </Button>
+                      )}
                     </div>
-                  )}
-                </div>
-
-                {/* Mastery Controls + Concept Deep-Links Footer */}
-                <footer className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onSetStatus(activeQuestion, 'mastered')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                        activeEntry?.status === 'mastered'
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{t.pyq.markMasteredBtn}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onSetStatus(activeQuestion, 'needs_review')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                        activeEntry?.status === 'needs_review'
-                          ? 'border-amber-300 bg-amber-50 text-amber-900'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Flag className="w-3.5 h-3.5" />
-                      <span>{t.pyq.flagRevisionBtn}</span>
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 text-xs">
-                    {activeLessonLoc && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenLesson(activeQuestion.lessonId)}
-                        className="inline-flex items-center gap-1 font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-                      >
-                        <BookOpen className="w-3.5 h-3.5" />
-                        <span>
-                          {t.pyq.openLessonBtn}: {activeLessonLoc.shortTitle}
-                        </span>
-                        <ArrowRight className="w-3 h-3" />
-                      </button>
-                    )}
-
-                    {activeQuestion.visualizerId && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenVisualizerTemplate(activeQuestion.visualizerId!)
-                        }
-                        className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-slate-900 hover:underline cursor-pointer"
-                      >
-                        <PlayCircle className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                        <span>{t.pyq.openVisualizerBtn}</span>
-                      </button>
-                    )}
-                  </div>
-                </footer>
-              </article>
+                  </footer>
+                </CardContent>
+              </Card>
             </div>
           )}
         </div>

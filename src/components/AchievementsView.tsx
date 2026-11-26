@@ -7,6 +7,11 @@ import {
 } from '../lib/achievements';
 import { useLanguage } from '../context/LanguageContext';
 import { LearnerState } from '../types/curriculum';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
 import { BadgeEmblem } from './BadgeEmblem';
 
 interface AchievementsViewProps {
@@ -55,7 +60,6 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
       filter === 'all'
         ? evaluated
         : evaluated.filter((b) => b.definition.category === filter);
-    // Show earned badges first within the chosen view, then highest progress
     return list.slice().sort((a, b) => {
       if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
       return b.pct - a.pct;
@@ -67,151 +71,137 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
     `${n} ${n === 1 ? t.achievements.daySingular : t.achievements.dayPlural}`;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {/* Header */}
       <header className="space-y-2 max-w-2xl">
-        <p className="text-xs font-medium text-slate-500">{t.achievements.eyebrow}</p>
-        <h1 className="text-3xl font-semibold text-slate-900 tracking-tight">
+        <Badge variant="secondary">{t.achievements.eyebrow}</Badge>
+        <h1 className="text-3xl font-semibold text-foreground tracking-tight">
           {t.achievements.title}
         </h1>
-        <p className="text-[15.5px] leading-relaxed text-slate-600">
+        <p className="text-[15.5px] leading-relaxed text-muted-foreground">
           {t.achievements.subtitle}
         </p>
       </header>
 
       {/* Streak & Mastery Summary Panel */}
-      <section
-        aria-labelledby="streak-summary-heading"
-        className="rounded-lg border border-slate-200 bg-white p-6 space-y-6"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="streak-summary-heading" className="text-sm font-semibold text-slate-900">
-            {t.achievements.dashboardSectionTitle}
-          </h2>
-          <span className="text-xs font-mono text-slate-500 tabular-nums">
-            {earnedCount} / {totalCount} ({earnedPct}%)
-          </span>
-        </div>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <CardTitle className="text-sm font-semibold">
+              {t.achievements.dashboardSectionTitle}
+            </CardTitle>
+            <Badge variant="outline" className="font-mono tabular-nums">
+              {earnedCount} / {totalCount} ({earnedPct}%)
+            </Badge>
+          </div>
+        </CardHeader>
 
-        {/* 4 Key Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          <div>
-            <p className="text-xs text-slate-500">{t.achievements.currentStreak}</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {formatDays(streak.currentStreak)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.achievements.longestStreak}</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {formatDays(streak.longestStreak)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.achievements.badgesEarned}</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {earnedCount} / {totalCount}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.achievements.activeDays}</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {streak.totalActiveDays}
-            </p>
-          </div>
-        </div>
-
-        {/* Overall Mastery Bar */}
-        <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-          <div
-            className="h-full bg-[#1D4ED8] transition-all duration-300"
-            style={{ width: `${earnedPct}%` }}
-          />
-        </div>
-
-        {/* Last 7 Days Cadence Strip */}
-        <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <p className="text-xs font-medium text-slate-700">
-              {t.achievements.last7DaysLabel}
-            </p>
-            <p className="text-xs text-slate-500">
-              {streak.activeToday
-                ? t.achievements.activeTodayLabel
-                : t.achievements.practiceTodayPrompt}
-            </p>
+        <CardContent className="space-y-6">
+          {/* 4 Key Metrics */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            <div>
+              <p className="text-xs text-muted-foreground">{t.achievements.currentStreak}</p>
+              <p className="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                {formatDays(streak.currentStreak)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.achievements.longestStreak}</p>
+              <p className="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                {formatDays(streak.longestStreak)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.achievements.badgesEarned}</p>
+              <p className="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                {earnedCount} / {totalCount}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.achievements.activeDays}</p>
+              <p className="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                {streak.totalActiveDays}
+              </p>
+            </div>
           </div>
 
-          <div
-            className="flex items-center gap-2"
-            aria-label={t.achievements.last7DaysLabel}
-          >
-            {streak.last7Days.map((day) => {
-              const label = formatShortDay(day.dateKey, htmlLang);
-              return (
-                <div
-                  key={day.dateKey}
-                  title={`${day.dateKey}: ${day.active ? t.achievements.activeTodayLabel : '—'}`}
-                  className="flex flex-col items-center gap-1"
-                >
+          <Progress value={earnedPct} className="[&_[data-slot=progress-track]]:h-2" />
+
+          <Separator />
+
+          {/* Last 7 Days Cadence Strip */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-xs font-medium text-foreground">
+                {t.achievements.last7DaysLabel}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {streak.activeToday
+                  ? t.achievements.activeTodayLabel
+                  : t.achievements.practiceTodayPrompt}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2" aria-label={t.achievements.last7DaysLabel}>
+              {streak.last7Days.map((day) => {
+                const label = formatShortDay(day.dateKey, htmlLang);
+                return (
                   <div
-                    className={`w-8 h-8 rounded-md border flex items-center justify-center text-xs font-mono tabular-nums transition-colors ${
-                      day.active
-                        ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-400'
-                    }`}
+                    key={day.dateKey}
+                    title={`${day.dateKey}: ${day.active ? t.achievements.activeTodayLabel : '—'}`}
+                    className="flex flex-col items-center gap-1"
                   >
-                    {day.active ? <CheckCircle2 className="w-4 h-4" /> : '·'}
+                    <div
+                      className={`w-8 h-8 rounded-md border flex items-center justify-center text-xs font-mono tabular-nums transition-colors ${
+                        day.active
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {day.active ? <CheckCircle2 className="size-4" /> : '·'}
+                    </div>
+                    <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                      {label}
+                    </span>
                   </div>
-                  <span className="text-[11px] text-slate-500 whitespace-nowrap">
-                    {label}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
-      {/* Interactive Category Filter Tabs */}
+      {/* Interactive Category Filter Buttons */}
       <div
-        className="flex flex-wrap items-center gap-1.5"
-        role="tablist"
+        className="flex flex-wrap items-center gap-2"
+        role="group"
         aria-label="Filter badges by category"
       >
-        <button
+        <Button
           type="button"
-          role="tab"
-          aria-selected={filter === 'all'}
+          size="sm"
+          variant={filter === 'all' ? 'default' : 'outline'}
           onClick={() => setFilter('all')}
-          className={`px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-            filter === 'all'
-              ? 'bg-[#0F172A] text-white'
-              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-          }`}
+          className="cursor-pointer"
         >
           {t.achievements.filterAll} ({earnedCount}/{totalCount})
-        </button>
+        </Button>
 
         {CATEGORIES.map((cat) => {
           const catItems = evaluated.filter((b) => b.definition.category === cat);
           const catEarned = catItems.filter((b) => b.unlocked).length;
           const active = filter === cat;
           return (
-            <button
+            <Button
               key={cat}
               type="button"
-              role="tab"
-              aria-selected={active}
+              size="sm"
+              variant={active ? 'default' : 'outline'}
               onClick={() => setFilter(cat)}
-              className={`px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                active
-                  ? 'bg-[#0F172A] text-white'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
+              className="cursor-pointer"
             >
               {t.achievements.categories[cat]} ({catEarned}/{catItems.length})
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -224,129 +214,120 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
             const copy = definition.copy[lang];
             const catLabel = t.achievements.categories[definition.category];
 
+            let ctaLabel: string | null = null;
+            let ctaAction: (() => void) | null = null;
+
+            if (!unlocked) {
+              if (definition.id === 'sharp-recall') {
+                ctaLabel = t.achievements.openReviewToUnlock;
+                ctaAction = onOpenReview;
+              } else if (
+                (definition.id === 'pyq-hunter' || definition.id === 'misprint-spotter') &&
+                onOpenPyq
+              ) {
+                ctaLabel =
+                  lang === 'bn'
+                    ? 'PYQ ব্যাংক খুলুন'
+                    : lang === 'hinglish'
+                      ? 'PYQ Bank kholo'
+                      : 'Open PYQ Bank to unlock';
+                ctaAction = onOpenPyq;
+              } else if (definition.id === 'mock-finisher' && onOpenMockExam) {
+                ctaLabel =
+                  lang === 'bn'
+                    ? '৭০ নম্বরের মক পরীক্ষা দিন'
+                    : lang === 'hinglish'
+                      ? '70-mark Mock Exam do'
+                      : 'Start Mock Exam to unlock';
+                ctaAction = onOpenMockExam;
+              } else if (
+                (definition.id === 'pointer-architect' ||
+                  definition.id === 'c-foundation-master') &&
+                onOpenCMastery
+              ) {
+                ctaLabel =
+                  lang === 'bn'
+                    ? 'Core C মাস্টারি খুলুন'
+                    : lang === 'hinglish'
+                      ? 'Core C Mastery kholo'
+                      : 'Open Core C Mastery to unlock';
+                ctaAction = onOpenCMastery;
+              } else if (nextLessonId) {
+                ctaLabel = t.achievements.continueToUnlock;
+                ctaAction = () => onOpenLesson(nextLessonId);
+              }
+            }
+
             return (
-              <article
+              <Card
                 key={definition.id}
-                className={`rounded-lg border p-5 flex flex-col justify-between gap-4 transition-colors ${
-                  unlocked
-                    ? 'border-slate-300 bg-white'
-                    : 'border-slate-200 bg-white/80'
-                }`}
+                className={`flex flex-col justify-between ${!unlocked ? 'opacity-90' : ''}`}
               >
-                <div className="space-y-3">
+                <CardContent className="space-y-3">
                   <div className="flex items-start gap-3.5">
                     <BadgeEmblem
                       icon={definition.icon}
                       tier={definition.tier}
                       unlocked={unlocked}
                     />
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
-                        <span>{catLabel}</span>
-                        <span aria-hidden="true">·</span>
-                        <span
-                          className={
-                            unlocked
-                              ? 'font-semibold text-emerald-700 inline-flex items-center gap-1'
-                              : 'text-slate-500'
-                          }
-                        >
-                          {unlocked && <CheckCircle2 className="w-3.5 h-3.5" />}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <Badge variant="outline" className="text-[11px]">
+                          {catLabel}
+                        </Badge>
+                        <Badge variant={unlocked ? 'default' : 'secondary'} className="text-[11px]">
+                          {unlocked && <CheckCircle2 className="size-3" />}
                           <span>
                             {unlocked
                               ? t.achievements.earnedStatus
                               : t.achievements.lockedStatus}
                           </span>
-                        </span>
-                      </p>
-                      <h3 className="text-base font-semibold text-slate-900 leading-snug">
+                        </Badge>
+                      </div>
+                      <h3 className="text-base font-semibold text-foreground leading-snug">
                         {copy.title}
                       </h3>
                     </div>
                   </div>
 
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     {copy.description}
                   </p>
-                </div>
+                </CardContent>
 
-                <div className="space-y-3 pt-2 border-t border-slate-100">
-                  <div className="space-y-1.5">
+                <CardFooter className="flex-col items-stretch gap-3">
+                  <div className="space-y-1.5 w-full">
                     <div className="flex items-baseline justify-between text-xs font-mono tabular-nums">
-                      <span className="text-slate-600">
+                      <span className="text-muted-foreground">
                         {current} / {target} {copy.unitLabel}
                       </span>
-                      <span className={unlocked ? 'text-emerald-700 font-semibold' : 'text-slate-500'}>
+                      <span
+                        className={
+                          unlocked
+                            ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                            : 'text-muted-foreground'
+                        }
+                      >
                         {pct}%
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-300 ${
-                          unlocked ? 'bg-emerald-600' : 'bg-[#1D4ED8]'
-                        }`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+                    <Progress value={pct} className="[&_[data-slot=progress-track]]:h-1.5" />
                   </div>
 
-                  {!unlocked && (() => {
-                    let ctaLabel: string | null = null;
-                    let ctaAction: (() => void) | null = null;
-
-                    if (definition.id === 'sharp-recall') {
-                      ctaLabel = t.achievements.openReviewToUnlock;
-                      ctaAction = onOpenReview;
-                    } else if (
-                      (definition.id === 'pyq-hunter' || definition.id === 'misprint-spotter') &&
-                      onOpenPyq
-                    ) {
-                      ctaLabel =
-                        lang === 'bn'
-                          ? 'PYQ ব্যাংক খুলুন'
-                          : lang === 'hinglish'
-                            ? 'PYQ Bank kholo'
-                            : 'Open PYQ Bank to unlock';
-                      ctaAction = onOpenPyq;
-                    } else if (definition.id === 'mock-finisher' && onOpenMockExam) {
-                      ctaLabel =
-                        lang === 'bn'
-                          ? '৭০ নম্বরের মক পরীক্ষা দিন'
-                          : lang === 'hinglish'
-                            ? '70-mark Mock Exam do'
-                            : 'Start Mock Exam to unlock';
-                      ctaAction = onOpenMockExam;
-                    } else if (
-                      (definition.id === 'pointer-architect' ||
-                        definition.id === 'c-foundation-master') &&
-                      onOpenCMastery
-                    ) {
-                      ctaLabel =
-                        lang === 'bn'
-                          ? 'Core C মাস্টারি খুলুন'
-                          : lang === 'hinglish'
-                            ? 'Core C Mastery kholo'
-                            : 'Open Core C Mastery to unlock';
-                      ctaAction = onOpenCMastery;
-                    } else if (nextLessonId) {
-                      ctaLabel = t.achievements.continueToUnlock;
-                      ctaAction = () => onOpenLesson(nextLessonId);
-                    }
-
-                    if (!ctaLabel || !ctaAction) return null;
-                    return (
-                      <button
-                        type="button"
-                        onClick={ctaAction}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-                      >
-                        <span>{ctaLabel}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    );
-                  })()}
-                </div>
-              </article>
+                  {ctaLabel && ctaAction && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="xs"
+                      onClick={ctaAction}
+                      className="self-start px-0 cursor-pointer"
+                    >
+                      <span>{ctaLabel}</span>
+                      <ArrowRight className="size-3.5" />
+                    </Button>
+                  )}
+                </CardFooter>
+              </Card>
             );
           })}
         </div>

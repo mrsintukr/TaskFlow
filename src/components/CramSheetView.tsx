@@ -20,6 +20,27 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { AppLanguage } from '../types/curriculum';
 import { PyqUnit } from '../types/pyq';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Separator } from '@/components/ui/separator';
 
 interface CramSheetViewProps {
   focusId?: string | null;
@@ -401,295 +422,279 @@ export const CramSheetView: React.FC<CramSheetViewProps> = ({
   return (
     <div className="space-y-7">
       {/* Print-Only Formal Academic Header */}
-      <div className="print-only border-b-2 border-slate-900 pb-2 mb-4">
+      <div className="print-only border-b-2 border-foreground pb-2 mb-4">
         <div className="flex items-baseline justify-between">
-          <h1 className="text-base font-bold text-slate-900">{c.printHeader}</h1>
-          <span className="font-mono text-[10px] text-slate-600">
+          <h1 className="text-base font-bold text-foreground">{c.printHeader}</h1>
+          <span className="font-mono text-[10px] text-muted-foreground">
             {new Date().toLocaleDateString()}
           </span>
         </div>
       </div>
 
       {/* Screen Header & Controls Toolbar */}
-      <section className="no-print rounded-lg border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <Card className="no-print">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="space-y-1 max-w-3xl">
-            <h2 className="text-xl font-semibold text-slate-900 tracking-tight">{c.title}</h2>
-            <p className="text-sm text-slate-600 leading-relaxed">{c.subtitle}</p>
+            <CardTitle className="text-xl font-semibold tracking-tight">{c.title}</CardTitle>
+            <CardDescription className="text-sm leading-relaxed">{c.subtitle}</CardDescription>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="whitespace-nowrap shrink-0"
           >
             <Printer className="w-4 h-4" />
             <span>{c.printBtn}</span>
-          </button>
-        </div>
+          </Button>
+        </CardHeader>
 
-        {/* Section Jump Links */}
-        <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-slate-100 text-xs font-medium">
-          <a href="#cram-matrix" className="text-[#1D4ED8] hover:underline whitespace-nowrap">
-            1. {c.jumpMatrix} ({COMPLEXITY_MATRIX.length})
-          </a>
-          <a href="#cram-templates" className="text-[#1D4ED8] hover:underline whitespace-nowrap">
-            2. {c.jumpTemplates}
-          </a>
-          <a href="#cram-formulas" className="text-[#1D4ED8] hover:underline whitespace-nowrap">
-            3. {c.jumpFormulas}
-          </a>
-          <a href="#cram-misprints" className="text-[#1D4ED8] hover:underline whitespace-nowrap">
-            4. {c.jumpMisprints} ({liveMisprints.length})
-          </a>
-        </div>
-
-        {/* Unit Filter + Search */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by syllabus unit">
-            {([0, 1, 2, 3, 4] as const).map((u) => {
-              const active = unitFilter === u;
-              return (
-                <button
-                  key={u}
-                  type="button"
-                  onClick={() => {
-                    setUnitFilter(u);
-                    onClearFocus?.();
-                  }}
-                  aria-pressed={active}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#0F172A] text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-                >
-                  {u === 0 ? c.allUnits : c.unitShort(u)}
-                </button>
-              );
-            })}
+        <CardContent className="space-y-4">
+          {/* Section Jump Links */}
+          <Separator />
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
+            <a href="#cram-matrix" className="text-primary hover:underline whitespace-nowrap">
+              1. {c.jumpMatrix} ({COMPLEXITY_MATRIX.length})
+            </a>
+            <a href="#cram-templates" className="text-primary hover:underline whitespace-nowrap">
+              2. {c.jumpTemplates}
+            </a>
+            <a href="#cram-formulas" className="text-primary hover:underline whitespace-nowrap">
+              3. {c.jumpFormulas}
+            </a>
+            <a href="#cram-misprints" className="text-primary hover:underline whitespace-nowrap">
+              4. {c.jumpMisprints} ({liveMisprints.length})
+            </a>
           </div>
 
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={c.searchPlaceholder}
-              className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#1D4ED8]"
-            />
+          {/* Unit Filter + Search */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by syllabus unit">
+              {([0, 1, 2, 3, 4] as const).map((u) => {
+                const active = unitFilter === u;
+                return (
+                  <Button
+                    key={u}
+                    type="button"
+                    size="sm"
+                    variant={active ? 'default' : 'outline'}
+                    onClick={() => {
+                      setUnitFilter(u);
+                      onClearFocus?.();
+                    }}
+                    aria-pressed={active}
+                    className="whitespace-nowrap"
+                  >
+                    {u === 0 ? c.allUnits : c.unitShort(u)}
+                  </Button>
+                );
+              })}
+            </div>
+
+            <div className="relative flex-1 min-w-[220px] max-w-sm">
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={c.searchPlaceholder}
+                className="pl-9"
+              />
+            </div>
           </div>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
       {totalMatches === 0 && (
-        <div className="rounded-lg border border-slate-200 bg-white p-8 text-center space-y-3">
-          <p className="text-sm text-slate-600">{c.noMatches}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setUnitFilter(0);
-              setCategoryFilter('all');
-              setSearch('');
-              onClearFocus?.();
-            }}
-            className="px-3.5 py-1.5 text-xs font-medium rounded-md bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
-          >
-            {c.clearFilters}
-          </button>
-        </div>
+        <Card>
+          <CardContent className="p-8 text-center space-y-3">
+            <p className="text-sm text-muted-foreground">{c.noMatches}</p>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setUnitFilter(0);
+                setCategoryFilter('all');
+                setSearch('');
+                onClearFocus?.();
+              }}
+            >
+              {c.clearFilters}
+            </Button>
+          </CardContent>
+        </Card>
       )}
 
       {/* SECTION 1: MASTER BIG-O COMPLEXITY MATRIX */}
       {filteredMatrix.length > 0 && (
-        <section
-          id="cram-matrix"
-          className="rounded-lg border border-slate-200 bg-white overflow-hidden"
-        >
-          <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <Card id="cram-matrix" className="py-0 gap-0 overflow-hidden">
+          <div className="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base sm:text-lg font-semibold text-slate-900">
+              <h3 className="text-base sm:text-lg font-semibold text-foreground">
                 {c.matrixTitle}
               </h3>
-              <p className="no-print text-xs text-slate-500 mt-0.5">{c.matrixSubtitle}</p>
+              <p className="no-print text-xs text-muted-foreground mt-0.5">{c.matrixSubtitle}</p>
             </div>
 
-            <div
-              className="no-print inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80"
-              role="group"
-              aria-label="Filter matrix by topic"
+            <Tabs
+              value={categoryFilter}
+              onValueChange={(val) => setCategoryFilter(val as 'all' | ComplexityCategory)}
+              className="no-print"
             >
-              {(
-                [
-                  { id: 'all', label: c.catAll },
-                  { id: 'searching', label: c.catSearching },
-                  { id: 'structures', label: c.catStructures },
-                  { id: 'sorting', label: c.catSorting },
-                  { id: 'graphs', label: c.catGraphs },
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat.id)}
-                  aria-pressed={categoryFilter === cat.id}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    categoryFilter === cat.id
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
+              <TabsList>
+                <TabsTrigger value="all">{c.catAll}</TabsTrigger>
+                <TabsTrigger value="searching">{c.catSearching}</TabsTrigger>
+                <TabsTrigger value="structures">{c.catStructures}</TabsTrigger>
+                <TabsTrigger value="sorting">{c.catSorting}</TabsTrigger>
+                <TabsTrigger value="graphs">{c.catGraphs}</TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  <th className="py-2.5 px-4 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleSort('name')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 whitespace-nowrap cursor-pointer"
-                    >
-                      <span>{c.colAlgorithm}</span>
-                      <ArrowUpDown className="w-3 h-3 no-print" />
-                    </button>
-                  </th>
-                  <th className="py-2.5 px-3 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleSort('unit')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
-                    >
-                      <span>{c.colUnit}</span>
-                      <ArrowUpDown className="w-3 h-3 no-print" />
-                    </button>
-                  </th>
-                  <th className="py-2.5 px-3 whitespace-nowrap">{c.colBest}</th>
-                  <th className="py-2.5 px-3 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleSort('avgTime')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
-                    >
-                      <span>{c.colAvg}</span>
-                      <ArrowUpDown className="w-3 h-3 no-print" />
-                    </button>
-                  </th>
-                  <th className="py-2.5 px-3 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleSort('worstTime')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
-                    >
-                      <span>{c.colWorst}</span>
-                      <ArrowUpDown className="w-3 h-3 no-print" />
-                    </button>
-                  </th>
-                  <th className="py-2.5 px-3 whitespace-nowrap">{c.colSpace}</th>
-                  <th className="py-2.5 px-3 whitespace-nowrap">{c.colProps}</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">{c.colExamNote}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredMatrix.map((row) => {
-                  const isFocused = Boolean(focusedRowId) && row.id === focusedRowId;
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                <TableHead className="px-4 whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('name')}
+                    className="inline-flex items-center gap-1 hover:text-foreground whitespace-nowrap cursor-pointer"
+                  >
+                    <span>{c.colAlgorithm}</span>
+                    <ArrowUpDown className="w-3 h-3 no-print" />
+                  </button>
+                </TableHead>
+                <TableHead className="px-3 whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('unit')}
+                    className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+                  >
+                    <span>{c.colUnit}</span>
+                    <ArrowUpDown className="w-3 h-3 no-print" />
+                  </button>
+                </TableHead>
+                <TableHead className="px-3 whitespace-nowrap">{c.colBest}</TableHead>
+                <TableHead className="px-3 whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('avgTime')}
+                    className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+                  >
+                    <span>{c.colAvg}</span>
+                    <ArrowUpDown className="w-3 h-3 no-print" />
+                  </button>
+                </TableHead>
+                <TableHead className="px-3 whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('worstTime')}
+                    className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+                  >
+                    <span>{c.colWorst}</span>
+                    <ArrowUpDown className="w-3 h-3 no-print" />
+                  </button>
+                </TableHead>
+                <TableHead className="px-3 whitespace-nowrap">{c.colSpace}</TableHead>
+                <TableHead className="px-3 whitespace-nowrap">{c.colProps}</TableHead>
+                <TableHead className="px-4 whitespace-nowrap">{c.colExamNote}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredMatrix.map((row) => {
+                const isFocused = Boolean(focusedRowId) && row.id === focusedRowId;
 
-                  return (
-                    <tr
-                      key={row.id}
-                      id={`cram-row-${row.id}`}
-                      className={`print-keep transition-colors ${
-                        isFocused
-                          ? 'bg-[#EFF6FF]/75 outline-2 -outline-offset-2 outline-[#1D4ED8]'
-                          : 'hover:bg-slate-50/70'
-                      }`}
-                    >
-                      <td className="py-3 px-4 font-medium text-slate-900">
-                        <div>{row.name[lang]}</div>
-                        <div className="no-print mt-1 flex flex-wrap items-center gap-3 text-[11px]">
-                          {row.visualizerId && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenVisualizerTemplate(row.visualizerId!)}
-                              className="inline-flex items-center gap-1 text-[#1D4ED8] hover:underline cursor-pointer"
-                            >
-                              <PlayCircle className="w-3 h-3" />
-                              <span>{c.traceBtn}</span>
-                            </button>
-                          )}
+                return (
+                  <TableRow
+                    key={row.id}
+                    id={`cram-row-${row.id}`}
+                    className={`print-keep ${
+                      isFocused
+                        ? 'bg-primary/10 outline-2 -outline-offset-2 outline-primary'
+                        : ''
+                    }`}
+                  >
+                    <TableCell className="py-3 px-4 font-medium text-foreground">
+                      <div>{row.name[lang]}</div>
+                      <div className="no-print mt-1 flex flex-wrap items-center gap-3 text-[11px]">
+                        {row.visualizerId && (
                           <button
                             type="button"
-                            onClick={() => onOpenLesson(row.lessonId)}
-                            className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900 hover:underline cursor-pointer"
+                            onClick={() => onOpenVisualizerTemplate(row.visualizerId!)}
+                            className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
                           >
-                            <BookOpen className="w-3 h-3" />
-                            <span>{c.lessonBtn}</span>
+                            <PlayCircle className="w-3 h-3" />
+                            <span>{c.traceBtn}</span>
                           </button>
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
-                        U{row.unit}
-                      </td>
-                      <td className="py-3 px-3 font-mono text-xs text-emerald-700 tabular-nums whitespace-nowrap">
-                        {row.bestTime}
-                      </td>
-                      <td className="py-3 px-3 font-mono text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                        {row.avgTime}
-                      </td>
-                      <td
-                        className={`py-3 px-3 font-mono text-xs tabular-nums whitespace-nowrap ${
-                          row.worstTime.includes('²') ? 'text-rose-700 font-medium' : 'text-slate-700'
-                        }`}
-                      >
-                        {row.worstTime}
-                      </td>
-                      <td className="py-3 px-3 font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">
-                        {row.space}
-                      </td>
-                      <td className="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">
-                        {row.stable !== 'na' || row.inPlace !== 'na' ? (
-                          <span>
-                            {row.stable === 'yes'
-                              ? c.stableYes
-                              : row.stable === 'no'
-                                ? c.stableNo
-                                : '—'}{' '}
-                            ·{' '}
-                            {row.inPlace === 'yes'
-                              ? c.inPlaceYes
-                              : row.inPlace === 'no'
-                                ? c.inPlaceNo
-                                : '—'}
-                          </span>
-                        ) : (
-                          '—'
                         )}
-                      </td>
-                      <td className="py-3 px-4 text-xs text-slate-600 leading-relaxed min-w-[220px]">
-                        {row.examNote[lang]}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                        <button
+                          type="button"
+                          onClick={() => onOpenLesson(row.lessonId)}
+                          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+                        >
+                          <BookOpen className="w-3 h-3" />
+                          <span>{c.lessonBtn}</span>
+                        </button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-3 px-3 font-mono text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                      U{row.unit}
+                    </TableCell>
+                    <TableCell className="py-3 px-3 font-mono text-xs text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                      {row.bestTime}
+                    </TableCell>
+                    <TableCell className="py-3 px-3 font-mono text-xs font-semibold text-foreground tabular-nums whitespace-nowrap">
+                      {row.avgTime}
+                    </TableCell>
+                    <TableCell
+                      className={`py-3 px-3 font-mono text-xs tabular-nums whitespace-nowrap ${
+                        row.worstTime.includes('²')
+                          ? 'text-destructive font-medium'
+                          : 'text-foreground/80'
+                      }`}
+                    >
+                      {row.worstTime}
+                    </TableCell>
+                    <TableCell className="py-3 px-3 font-mono text-xs text-foreground/80 tabular-nums whitespace-nowrap">
+                      {row.space}
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-xs text-muted-foreground whitespace-nowrap">
+                      {row.stable !== 'na' || row.inPlace !== 'na' ? (
+                        <span>
+                          {row.stable === 'yes'
+                            ? c.stableYes
+                            : row.stable === 'no'
+                              ? c.stableNo
+                              : '—'}{' '}
+                          ·{' '}
+                          {row.inPlace === 'yes'
+                            ? c.inPlaceYes
+                            : row.inPlace === 'no'
+                              ? c.inPlaceNo
+                              : '—'}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
+                    </TableCell>
+                    <TableCell className="py-3 px-4 text-xs text-muted-foreground leading-relaxed min-w-[220px] whitespace-normal">
+                      {row.examNote[lang]}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </Card>
       )}
 
       {/* SECTION 2: EXAM-READY C CODE TEMPLATES */}
       {filteredTemplates.length > 0 && (
         <section id="cram-templates" className="space-y-4">
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-slate-900">
+            <h3 className="text-base sm:text-lg font-semibold text-foreground">
               {c.templatesTitle}
             </h3>
-            <p className="no-print text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="no-print text-xs sm:text-sm text-muted-foreground mt-0.5">
               {c.templatesSubtitle}
             </p>
           </div>
@@ -698,29 +703,30 @@ export const CramSheetView: React.FC<CramSheetViewProps> = ({
             {filteredTemplates.map((tpl) => {
               const isCopied = copiedId === tpl.id;
               return (
-                <article
+                <Card
                   key={tpl.id}
-                  className="print-keep rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col"
+                  className="print-keep py-0 gap-0 overflow-hidden flex flex-col"
                 >
-                  <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3">
+                  <div className="px-4 py-3 border-b border-border bg-muted/50 flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 tabular-nums">
-                        <span className="font-semibold text-[#1D4ED8]">U{tpl.unit}</span>
-                        <span>·</span>
+                      <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground tabular-nums">
+                        <Badge variant="secondary" className="font-mono text-[10px]">
+                          U{tpl.unit}
+                        </Badge>
                         <span>{tpl.complexity}</span>
                       </div>
-                      <h4 className="mt-0.5 text-sm font-semibold text-slate-900">
+                      <h4 className="mt-1 text-sm font-semibold text-foreground">
                         {tpl.title[lang]}
                       </h4>
                     </div>
 
-                    <button
+                    <Button
                       type="button"
+                      size="xs"
+                      variant={isCopied ? 'secondary' : 'outline'}
                       onClick={() => void handleCopyCode(tpl.id, tpl.code)}
-                      className={`no-print inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        isCopied
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      className={`no-print whitespace-nowrap shrink-0 ${
+                        isCopied ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : ''
                       }`}
                     >
                       {isCopied ? (
@@ -734,16 +740,16 @@ export const CramSheetView: React.FC<CramSheetViewProps> = ({
                           <span>{c.copyCode}</span>
                         </>
                       )}
-                    </button>
+                    </Button>
                   </div>
 
-                  <pre className="p-4 text-xs font-mono leading-relaxed text-slate-900 bg-slate-50/30 overflow-x-auto flex-1">
+                  <pre className="p-4 text-xs font-mono leading-relaxed text-foreground bg-muted/20 overflow-x-auto flex-1">
                     <code>{tpl.code}</code>
                   </pre>
 
-                  <div className="px-4 py-3 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <p className="text-slate-600 leading-relaxed flex-1">
-                      <span className="font-semibold text-slate-900">{c.examTipLabel}: </span>
+                  <CardFooter className="px-4 py-3 border-t border-border bg-card flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <p className="text-muted-foreground leading-relaxed flex-1">
+                      <span className="font-semibold text-foreground">{c.examTipLabel}: </span>
                       {tpl.examTip[lang]}
                     </p>
                     <div className="no-print flex items-center gap-3 shrink-0">
@@ -751,7 +757,7 @@ export const CramSheetView: React.FC<CramSheetViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenVisualizerTemplate(tpl.visualizerId!)}
-                          className="inline-flex items-center gap-1 text-[#1D4ED8] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
                         >
                           <PlayCircle className="w-3.5 h-3.5" />
                           <span>{c.traceBtn}</span>
@@ -760,14 +766,14 @@ export const CramSheetView: React.FC<CramSheetViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenLesson(tpl.lessonId)}
-                        className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>{c.lessonBtn}</span>
                       </button>
                     </div>
-                  </div>
-                </article>
+                  </CardFooter>
+                </Card>
               );
             })}
           </div>
@@ -778,39 +784,40 @@ export const CramSheetView: React.FC<CramSheetViewProps> = ({
       {filteredFormulas.length > 0 && (
         <section id="cram-formulas" className="space-y-4">
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-slate-900">
+            <h3 className="text-base sm:text-lg font-semibold text-foreground">
               {c.formulasTitle}
             </h3>
-            <p className="no-print text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="no-print text-xs sm:text-sm text-muted-foreground mt-0.5">
               {c.formulasSubtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredFormulas.map((fm) => (
-              <article
-                key={fm.id}
-                className="print-keep rounded-lg border border-slate-200 bg-white p-4 space-y-3"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-slate-900">{fm.title[lang]}</h4>
-                  <span className="font-mono text-xs text-slate-500 shrink-0">U{fm.unit}</span>
-                </div>
+              <Card key={fm.id} className="print-keep" size="sm">
+                <CardContent className="space-y-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-foreground">{fm.title[lang]}</h4>
+                    <Badge variant="outline" className="font-mono text-[10px] shrink-0">
+                      U{fm.unit}
+                    </Badge>
+                  </div>
 
-                <pre className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-mono text-slate-900 leading-relaxed overflow-x-auto whitespace-pre-wrap">
-                  {fm.formula}
-                </pre>
+                  <pre className="rounded-md border border-border bg-muted/50 px-3 py-2.5 text-xs font-mono text-foreground leading-relaxed overflow-x-auto whitespace-pre-wrap">
+                    {fm.formula}
+                  </pre>
 
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  <span className="font-semibold text-slate-900">{c.workedLabel}: </span>
-                  {fm.workedExample[lang]}
-                </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    <span className="font-semibold text-foreground">{c.workedLabel}: </span>
+                    {fm.workedExample[lang]}
+                  </p>
 
-                <div className="rounded-md border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs text-amber-950 leading-relaxed">
-                  <span className="font-semibold">{c.trapLabel}: </span>
-                  {fm.examTrap[lang]}
-                </div>
-              </article>
+                  <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                    <span className="font-semibold">{c.trapLabel}: </span>
+                    {fm.examTrap[lang]}
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </section>
@@ -818,71 +825,70 @@ export const CramSheetView: React.FC<CramSheetViewProps> = ({
 
       {/* SECTION 4: LIVE-SYNCED ORGANIZER MISPRINT WARNINGS */}
       {filteredMisprints.length > 0 && (
-        <section
+        <Card
           id="cram-misprints"
-          className="rounded-lg border border-amber-200/90 bg-white overflow-hidden"
+          className="py-0 gap-0 border-amber-500/40 overflow-hidden"
         >
-          <div className="px-5 py-4 border-b border-amber-200/80 bg-amber-50/40 flex items-start gap-2.5">
-            <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+          <div className="px-5 py-4 border-b border-amber-500/30 bg-amber-500/10 flex items-start gap-2.5">
+            <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-base sm:text-lg font-semibold text-slate-900">
+              <h3 className="text-base sm:text-lg font-semibold text-foreground">
                 {c.misprintsTitle} ({filteredMisprints.length})
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 {c.misprintsSubtitle(liveMisprints.length)}
               </p>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  <th className="py-2.5 px-4">{c.colUnit}</th>
-                  <th className="py-2.5 px-4">{c.colQuestion}</th>
-                  <th className="py-2.5 px-4">{c.colPrinted}</th>
-                  <th className="py-2.5 px-4">{c.colVerified}</th>
-                  <th className="no-print py-2.5 px-4 text-right" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredMisprints.map((item) => {
-                  const corr = item.organizerCorrection!;
-                  return (
-                    <tr key={item.id} className="print-keep hover:bg-slate-50/60 align-top">
-                      <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
-                        U{item.unit} · {item.group}
-                      </td>
-                      <td className="py-3 px-4 text-slate-800 max-w-sm">
-                        <p className="font-medium leading-snug line-clamp-2">
-                          {item.prompt[lang]}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                          {corr.citation}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 text-rose-800 line-through">
-                        {corr.printedAnswer[lang]}
-                      </td>
-                      <td className="py-3 px-4 text-emerald-900 font-medium">
-                        {corr.verifiedAnswer[lang]}
-                      </td>
-                      <td className="no-print py-3 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => onPracticePyq(item.id)}
-                          className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-                        >
-                          {c.practicePyq}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                <TableHead className="px-4">{c.colUnit}</TableHead>
+                <TableHead className="px-4">{c.colQuestion}</TableHead>
+                <TableHead className="px-4">{c.colPrinted}</TableHead>
+                <TableHead className="px-4">{c.colVerified}</TableHead>
+                <TableHead className="no-print px-4 text-right" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredMisprints.map((item) => {
+                const corr = item.organizerCorrection!;
+                return (
+                  <TableRow key={item.id} className="print-keep align-top">
+                    <TableCell className="py-3 px-4 font-mono text-xs text-muted-foreground whitespace-nowrap tabular-nums">
+                      U{item.unit} · {item.group}
+                    </TableCell>
+                    <TableCell className="py-3 px-4 text-foreground max-w-sm whitespace-normal">
+                      <p className="font-medium leading-snug line-clamp-2">
+                        {item.prompt[lang]}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                        {corr.citation}
+                      </p>
+                    </TableCell>
+                    <TableCell className="py-3 px-4 text-destructive line-through whitespace-normal">
+                      {corr.printedAnswer[lang]}
+                    </TableCell>
+                    <TableCell className="py-3 px-4 text-emerald-700 dark:text-emerald-400 font-medium whitespace-normal">
+                      {corr.verifiedAnswer[lang]}
+                    </TableCell>
+                    <TableCell className="no-print py-3 px-4 text-right whitespace-nowrap">
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="xs"
+                        onClick={() => onPracticePyq(item.id)}
+                      >
+                        {c.practicePyq}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </div>
   );

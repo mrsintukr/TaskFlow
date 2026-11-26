@@ -3,6 +3,9 @@ import { FileSpreadsheet } from 'lucide-react';
 import { VISUALIZER_TEMPLATES, getVisualizerById } from '../content/visualizers';
 import { getLocalizedVisualizer } from '../content/localizedContent';
 import { useLanguage } from '../context/LanguageContext';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrayVisualizer } from './ArrayVisualizer';
 
 interface VisualizerLabViewProps {
@@ -54,89 +57,83 @@ export const VisualizerLabView: React.FC<VisualizerLabViewProps> = ({
   return (
     <div className="space-y-5">
       <header className="space-y-1.5 max-w-2xl">
-        <p className="text-xs font-medium text-slate-500">
-          {t.visualizer.eyebrow}
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
+        <Badge variant="secondary">{t.visualizer.eyebrow}</Badge>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
           {t.visualizer.title}
         </h1>
-        <p className="text-sm sm:text-[15px] leading-relaxed text-slate-600">
+        <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground">
           {t.visualizer.subtitle}
         </p>
       </header>
 
       {/* Unit Filter Bar */}
       <div
-        className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3"
+        className="flex flex-wrap items-center gap-2 border-b border-border pb-3"
         role="group"
         aria-label="Filter visualizers by unit"
       >
         {t.visualizer.unitFilters.map((u) => {
           const active = unitFilter === u.id;
           return (
-            <button
+            <Button
               key={u.id}
               type="button"
+              size="sm"
+              variant={active ? 'default' : 'outline'}
               onClick={() => handleSelectUnit(u.id)}
               aria-pressed={active}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                active
-                  ? 'bg-[#0F172A] text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+              className="cursor-pointer"
             >
               {u.label}
-            </button>
+            </Button>
           );
         })}
       </div>
 
       {/* Template Selector */}
-      <div
-        className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-slate-100 border border-slate-200/80"
-        role="tablist"
-        aria-label="Algorithm dry-run templates"
+      <Tabs
+        value={activeTemplate.id}
+        onValueChange={(val) => onSelectTemplate(String(val))}
       >
-        {visibleTemplates.map((tpl) => {
-          const isSelected = tpl.id === activeTemplate.id;
-          const tplLoc = getLocalizedVisualizer(tpl, lang);
-          return (
-            <button
-              key={tpl.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => onSelectTemplate(tpl.id)}
-              className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                isSelected
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {tplLoc.title}
-            </button>
-          );
-        })}
-      </div>
+        <TabsList
+          aria-label="Algorithm dry-run templates"
+          className="h-auto flex-wrap justify-start"
+        >
+          {visibleTemplates.map((tpl) => {
+            const tplLoc = getLocalizedVisualizer(tpl, lang);
+            return (
+              <TabsTrigger
+                key={tpl.id}
+                value={tpl.id}
+                className="px-3 py-1.5 text-xs sm:text-sm flex-none cursor-pointer"
+              >
+                {tplLoc.title}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+      </Tabs>
 
       {/* Selected Template Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">{activeLoc.title}</h2>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mt-0.5">
+          <h2 className="text-lg font-semibold text-foreground">{activeLoc.title}</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl mt-0.5">
             {activeLoc.description}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs font-medium text-[#1D4ED8]">{activeLoc.category}</span>
-          <button
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Badge variant="secondary">{activeLoc.category}</Badge>
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => onOpenCramSheet(activeTemplate.id)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
+            className="cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#1D4ED8]" />
+            <FileSpreadsheet className="size-3.5" />
             <span>{cramBtnLabel}</span>
-          </button>
+          </Button>
         </div>
       </div>
 

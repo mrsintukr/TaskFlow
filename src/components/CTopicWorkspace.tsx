@@ -27,6 +27,26 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { AppLanguage, LearnerState } from '../types/curriculum';
 import { CMasteryCheckResponse, CTopic } from '../types/cMastery';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Separator } from '@/components/ui/separator';
 
 interface CTopicWorkspaceProps {
   topic: CTopic;
@@ -642,111 +662,119 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Mastery Rail */}
-      <header className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onBackToRoadmap}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{c.backToRoadmap}</span>
-          </button>
+      <Card>
+        <CardHeader className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onBackToRoadmap}
+              className="-ml-2 text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{c.backToRoadmap}</span>
+            </Button>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
-            <span>
-              {c.topicWord} {String(topic.sequence).padStart(2, '0')} / 12
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {c.moduleWord} {topic.moduleNumber}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {topic.estimatedMinutes} {c.minWord}
-            </span>
-            {gate.isMastered && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
+              <Badge variant="outline" className="font-mono text-[11px]">
+                {c.topicWord} {String(topic.sequence).padStart(2, '0')} / 12
+              </Badge>
+              <span>
+                {c.moduleWord} {topic.moduleNumber}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {topic.estimatedMinutes} {c.minWord}
+              </span>
+              {gate.isMastered && (
+                <Badge
+                  variant="secondary"
+                  className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   {c.masteredBadge}
-                </span>
-              </>
-            )}
+                </Badge>
+              )}
+            </div>
           </div>
-        </div>
 
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
-            {String(topic.sequence).padStart(2, '0')}. {topic.title[lang]}
-          </h1>
-          <p className="text-sm text-slate-600 leading-relaxed">{topic.summary[lang]}</p>
-        </div>
+          <div className="space-y-1">
+            <CardTitle className="text-xl sm:text-2xl font-semibold tracking-tight">
+              {String(topic.sequence).padStart(2, '0')}. {topic.title[lang]}
+            </CardTitle>
+            <CardDescription className="text-sm leading-relaxed">
+              {topic.summary[lang]}
+            </CardDescription>
+          </div>
+        </CardHeader>
 
-        {/* 4-Gate Stepper */}
-        <div
-          className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-200"
-          role="tablist"
-          aria-label="Topic mastery gates"
-        >
-          {([1, 2, 3, 4] as GateTab[]).map((g) => {
-            const unlocked =
-              g === 1
-                ? true
-                : g === 2
-                  ? gate.gate2Unlocked
-                  : g === 3
-                    ? gate.gate3Unlocked
-                    : gate.gate4Unlocked;
-            const done =
-              g === 1
-                ? gate.gate1Done
-                : g === 2
-                  ? gate.gate2Done
-                  : g === 3
-                    ? gate.gate3Done
-                    : gate.gate4Done;
-            const active = activeGate === g;
+        <CardContent className="space-y-3">
+          <Separator />
 
-            return (
-              <button
-                key={g}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => handleSelectGate(g)}
-                className={`px-3 py-2.5 rounded-lg border text-left transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                  active
-                    ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
-                    : done
-                      ? 'border-emerald-200 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-50'
-                      : unlocked
-                        ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                        : 'border-slate-200 bg-slate-50 text-slate-400'
-                }`}
-              >
-                <span className="text-xs font-semibold truncate">{c.gateNames[g]}</span>
-                {done ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                ) : !unlocked ? (
-                  <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-
-        {lockedGateBanner !== null && (
+          {/* 4-Gate Stepper */}
           <div
-            role="status"
-            className="rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 flex items-center gap-2"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-1"
+            role="tablist"
+            aria-label="Topic mastery gates"
           >
-            <Lock className="w-4 h-4 text-amber-700 shrink-0" />
-            <span>{c.lockedGateNotice(lockedGateBanner)}</span>
+            {([1, 2, 3, 4] as GateTab[]).map((g) => {
+              const unlocked =
+                g === 1
+                  ? true
+                  : g === 2
+                    ? gate.gate2Unlocked
+                    : g === 3
+                      ? gate.gate3Unlocked
+                      : gate.gate4Unlocked;
+              const done =
+                g === 1
+                  ? gate.gate1Done
+                  : g === 2
+                    ? gate.gate2Done
+                    : g === 3
+                      ? gate.gate3Done
+                      : gate.gate4Done;
+              const active = activeGate === g;
+
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectGate(g)}
+                  className={`px-3 py-2.5 rounded-lg border text-left transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                    active
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : done
+                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
+                        : unlocked
+                          ? 'border-border bg-card text-foreground hover:bg-muted/50'
+                          : 'border-border bg-muted/40 text-muted-foreground'
+                  }`}
+                >
+                  <span className="text-xs font-semibold truncate">{c.gateNames[g]}</span>
+                  {done ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  ) : !unlocked ? (
+                    <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
-        )}
-      </header>
+
+          {lockedGateBanner !== null && (
+            <Alert className="border-amber-500/40 bg-amber-500/10 py-2.5">
+              <Lock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <AlertDescription className="text-xs text-amber-900 dark:text-amber-200">
+                {c.lockedGateNotice(lockedGateBanner)}
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
 
       {/* ===================================================================== */}
       {/* GATE 1: CONCEPT & EVERY-LINE CODE ANATOMY                             */}
@@ -756,48 +784,49 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
           {/* Concept Blocks */}
           <section className="space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-semibold text-slate-900">{c.conceptsHeading}</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-lg font-semibold text-foreground">{c.conceptsHeading}</h2>
+              <p className="text-xs text-muted-foreground">
                 {topic.keyConcepts.map((kc) => kc[lang]).join(' · ')}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {topic.conceptBlocks.map((block, idx) => (
-                <article
-                  key={idx}
-                  className="rounded-lg border border-slate-200 bg-white p-5 space-y-3"
-                >
-                  <h3 className="text-base font-semibold text-slate-900">
-                    {block.heading[lang]}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{block.body[lang]}</p>
-                  <div className="rounded-md bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
-                    <span className="font-semibold text-slate-900">{c.keyRuleLabel}: </span>
-                    {block.keyRule[lang]}
-                  </div>
-                </article>
+                <Card key={idx}>
+                  <CardContent className="space-y-3">
+                    <h3 className="text-base font-semibold text-foreground">
+                      {block.heading[lang]}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {block.body[lang]}
+                    </p>
+                    <div className="rounded-md bg-muted/50 border border-border px-3.5 py-2.5 text-xs text-foreground/85 leading-relaxed">
+                      <span className="font-semibold text-foreground">{c.keyRuleLabel}: </span>
+                      {block.keyRule[lang]}
+                    </div>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </section>
 
           {/* Interactive Every-Line Code Anatomy */}
-          <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Card className="py-0 gap-0 overflow-hidden">
+            <div className="px-5 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-foreground">
                   {c.anatomyHeading} · {topic.programTitle[lang]}
                 </h2>
-                <p className="text-xs text-slate-600 mt-0.5">{c.anatomySub}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{c.anatomySub}</p>
               </div>
-              <span className="text-xs font-mono font-medium text-slate-600 tabular-nums whitespace-nowrap">
+              <Badge variant="outline" className="font-mono text-xs tabular-nums whitespace-nowrap">
                 {c.inspectedProgress(gate.inspectedRequiredCount, gate.totalRequiredLines)}
-              </span>
+              </Badge>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
               {/* Left: Clickable Line-by-Line C Source */}
-              <div className="lg:col-span-7 flex flex-col justify-between bg-[#FAFCFF]">
+              <div className="lg:col-span-7 flex flex-col justify-between bg-muted/25">
                 <div className="p-3 sm:p-4 overflow-x-auto">
                   <div className="font-mono text-xs sm:text-[13px] leading-6 min-w-[340px]">
                     {codeLines.map((lineText, idx) => {
@@ -811,7 +840,7 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                         return (
                           <div
                             key={lineNum}
-                            className="flex items-center gap-3 px-2.5 py-0.5 text-slate-300 select-none"
+                            className="flex items-center gap-3 px-2.5 py-0.5 text-muted-foreground/40 select-none"
                           >
                             <span className="w-6 text-right tabular-nums text-[11px]">
                               {lineNum}
@@ -828,16 +857,16 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                           onClick={() => handleSelectCodeLine(lineNum)}
                           className={`w-full text-left flex items-center gap-3 px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-blue-200'
-                              : 'text-slate-800 hover:bg-slate-100/90'
+                              ? 'bg-primary/15 text-primary ring-1 ring-primary/30'
+                              : 'text-foreground hover:bg-muted'
                           }`}
                         >
-                          <span className="w-6 text-right tabular-nums text-[11px] text-slate-400 shrink-0">
+                          <span className="w-6 text-right tabular-nums text-[11px] text-muted-foreground shrink-0">
                             {lineNum}
                           </span>
                           <span className="w-4 shrink-0 flex items-center justify-center">
                             {isInspected ? (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             ) : isKey ? (
                               <span
                                 className="w-1.5 h-1.5 rounded-full bg-amber-500"
@@ -853,28 +882,25 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                 </div>
 
                 {/* Line Navigation Toolbar */}
-                <div className="px-4 py-3 border-t border-slate-200 bg-white flex items-center justify-between gap-2">
-                  <button
+                <div className="px-4 py-3 border-t border-border bg-card flex items-center justify-between gap-2">
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="xs"
                     onClick={() => handleStepLine(-1)}
                     disabled={currentExplainIdx <= 0}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span>{c.prevLineBtn}</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    size="xs"
                     onClick={() =>
                       gate.gate1Done && currentExplainIdx >= explainedLines.length - 1
                         ? handleSelectGate(2)
                         : handleStepLine(1)
                     }
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md text-white whitespace-nowrap cursor-pointer ${
-                      gate.gate1Done && currentExplainIdx >= explainedLines.length - 1
-                        ? 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
-                        : 'bg-[#0F172A] hover:bg-slate-800'
-                    }`}
                   >
                     <span>
                       {gate.gate1Done && currentExplainIdx >= explainedLines.length - 1
@@ -882,38 +908,38 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                         : c.nextLineBtn}
                     </span>
                     <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {/* Right: Line Inspector */}
-              <div className="lg:col-span-5 p-5 space-y-4 bg-white">
+              <div className="lg:col-span-5 p-5 space-y-4 bg-card">
                 {activeLineInfo && (
                   <>
-                    <div className="space-y-1 pb-3 border-b border-slate-100">
-                      <p className="text-xs font-mono font-semibold text-[#1D4ED8] tabular-nums">
+                    <div className="space-y-1 pb-3 border-b border-border">
+                      <p className="text-xs font-mono font-semibold text-primary tabular-nums">
                         Line {activeLineInfo.line} · {activeLineInfo.role[lang]}
                         {activeLineInfo.isKeyLine ? ` · ${c.keyLineTag}` : ''}
                       </p>
-                      <pre className="mt-2 rounded-md bg-slate-50 border border-slate-200 px-3 py-2 font-mono text-xs text-slate-900 overflow-x-auto">
+                      <pre className="mt-2 rounded-md bg-muted/60 border border-border px-3 py-2 font-mono text-xs text-foreground overflow-x-auto">
                         {codeLines[activeLineInfo.line - 1]?.trim()}
                       </pre>
                     </div>
 
                     <div className="space-y-1.5">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                         {c.whatItDoesLabel}
                       </p>
-                      <p className="text-sm text-slate-800 leading-relaxed">
+                      <p className="text-sm text-foreground/90 leading-relaxed">
                         {activeLineInfo.whatItDoes[lang]}
                       </p>
                     </div>
 
-                    <div className="rounded-md border border-amber-200/80 bg-amber-50/60 p-3.5 space-y-1">
-                      <p className="text-xs font-semibold text-amber-900">
+                    <div className="rounded-md border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1">
+                      <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
                         {c.whyItMattersLabel}
                       </p>
-                      <p className="text-xs sm:text-sm text-amber-950/90 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-amber-950/90 dark:text-amber-100/90 leading-relaxed">
                         {activeLineInfo.whyItMatters[lang]}
                       </p>
                     </div>
@@ -921,24 +947,27 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                 )}
               </div>
             </div>
-          </section>
+          </Card>
 
           {/* Gate 1 -> Gate 2 Unlock Banner */}
           {gate.gate1Done && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5 text-sm font-medium text-emerald-900">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>{c.anatomyDoneTitle}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleSelectGate(2)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer"
-              >
-                <span>{c.proceedGate2Btn}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <Card className="border-emerald-500/40 bg-emerald-500/10" size="sm">
+              <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5 text-sm font-medium text-emerald-900 dark:text-emerald-200">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>{c.anatomyDoneTitle}</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleSelectGate(2)}
+                  className="whitespace-nowrap"
+                >
+                  <span>{c.proceedGate2Btn}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}
@@ -948,50 +977,54 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
       {/* ===================================================================== */}
       {activeGate === 2 && currentFrame && (
         <div className="space-y-6">
-          <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+          <Card className="py-0 gap-0 overflow-hidden">
             {/* Debugger Header & Controls */}
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">{c.dryRunHeading}</h2>
-                <p className="text-xs text-slate-600 mt-0.5">{c.dryRunSub}</p>
+                <h2 className="text-base font-semibold text-foreground">{c.dryRunHeading}</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">{c.dryRunSub}</p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="xs"
                   onClick={() => {
                     setIsPlaying(false);
                     setFrameIndex(0);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{c.resetBtn}</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="xs"
                   onClick={() => {
                     setIsPlaying(false);
                     setFrameIndex((idx) => Math.max(0, idx - 1));
                   }}
                   disabled={frameIndex <= 0}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>{c.prevStepBtn}</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="xs"
                   onClick={() => setIsPlaying((p) => !p)}
                   disabled={
                     currentPredictionPending || frameIndex >= topic.dryRunFrames.length - 1
                   }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>{isPlaying ? c.pauseBtn : c.playBtn}</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  size="xs"
                   onClick={() => {
                     setIsPlaying(false);
                     setFrameIndex((idx) => Math.min(topic.dryRunFrames.length - 1, idx + 1));
@@ -999,27 +1032,26 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                   disabled={
                     currentPredictionPending || frameIndex >= topic.dryRunFrames.length - 1
                   }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-40 whitespace-nowrap cursor-pointer"
                 >
                   {currentPredictionPending && <Lock className="w-3 h-3" />}
                   <span>{c.nextStepBtn}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Two-Zone Sandbox Body */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
               {/* Left Zone (~58%): Executing Code + Active Narration + Prediction Pause */}
-              <div className="lg:col-span-7 flex flex-col bg-[#FAFCFF]">
-                <div className="px-4 py-2.5 border-b border-slate-200 bg-white flex items-center justify-between text-xs font-mono text-slate-600 tabular-nums">
+              <div className="lg:col-span-7 flex flex-col bg-muted/25">
+                <div className="px-4 py-2.5 border-b border-border bg-card flex items-center justify-between text-xs font-mono text-muted-foreground tabular-nums">
                   <span>
                     {c.stepOf(currentFrame.stepNumber, topic.dryRunFrames.length)} · Line{' '}
                     {currentFrame.activeLine}
                   </span>
-                  <span className="font-sans font-semibold text-[#1D4ED8]">
+                  <Badge variant="secondary" className="font-sans text-primary">
                     {currentFrame.phase[lang]}
-                  </span>
+                  </Badge>
                 </div>
 
                 {/* Source with active line highlight */}
@@ -1033,14 +1065,14 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                           key={lineNum}
                           className={`flex items-center gap-3 px-2.5 py-0.5 rounded-md transition-colors ${
                             isActive
-                              ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold ring-1 ring-blue-200'
-                              : 'text-slate-700'
+                              ? 'bg-primary/15 text-primary font-semibold ring-1 ring-primary/30'
+                              : 'text-foreground/85'
                           }`}
                         >
-                          <span className="w-6 text-right tabular-nums text-[11px] text-slate-400 shrink-0">
+                          <span className="w-6 text-right tabular-nums text-[11px] text-muted-foreground shrink-0">
                             {lineNum}
                           </span>
-                          <span className="w-3 text-[10px] text-[#1D4ED8] shrink-0">
+                          <span className="w-3 text-[10px] text-primary shrink-0">
                             {isActive ? '▶' : ''}
                           </span>
                           <code className="whitespace-pre flex-1">{lineText || ' '}</code>
@@ -1051,8 +1083,8 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                 </div>
 
                 {/* Step Narration */}
-                <div className="px-5 py-4 border-t border-slate-200 bg-white space-y-3">
-                  <p className="text-sm text-slate-800 leading-relaxed">
+                <div className="px-5 py-4 border-t border-border bg-card space-y-3">
+                  <p className="text-sm text-foreground leading-relaxed">
                     {currentFrame.narration[lang]}
                   </p>
 
@@ -1061,33 +1093,35 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                     <div
                       className={`rounded-lg border p-4 space-y-3 ${
                         currentPredictionPending
-                          ? 'border-amber-300 bg-amber-50/70'
-                          : 'border-emerald-200 bg-emerald-50/60'
+                          ? 'border-amber-500/45 bg-amber-500/10'
+                          : 'border-emerald-500/40 bg-emerald-500/10'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs font-semibold">
                           {currentPredictionPending ? (
-                            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+                            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                           ) : (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           )}
                           <span
                             className={
-                              currentPredictionPending ? 'text-amber-950' : 'text-emerald-900'
+                              currentPredictionPending
+                                ? 'text-amber-900 dark:text-amber-200'
+                                : 'text-emerald-800 dark:text-emerald-300'
                             }
                           >
                             {c.predictionHeading}
                           </span>
                         </div>
                         {currentPredictionPending && (
-                          <span className="text-[11px] font-medium text-amber-800">
+                          <span className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
                             {c.predictionLockedHint}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-sm font-medium text-slate-900">
+                      <p className="text-sm font-medium text-foreground">
                         {currentFrame.predictionCheck.prompt[lang]}
                       </p>
 
@@ -1109,13 +1143,13 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                                 }
                                 className={`w-full text-left px-3.5 py-2.5 rounded-md border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                                   (isChosen && opt.isCorrect) || (cleared && opt.isCorrect)
-                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
+                                    ? 'border-emerald-500 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200'
                                     : isChosen && !opt.isCorrect
-                                      ? 'border-rose-400 bg-rose-50 text-rose-950'
-                                      : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                                      ? 'border-destructive bg-destructive/10 text-destructive'
+                                      : 'border-border bg-card text-foreground hover:bg-muted/50'
                                 }`}
                               >
-                                <span className="font-mono uppercase mr-2 text-slate-400">
+                                <span className="font-mono uppercase mr-2 text-muted-foreground">
                                   ({opt.id})
                                 </span>
                                 {opt.label}
@@ -1123,7 +1157,9 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                               {isChosen && (
                                 <p
                                   className={`text-xs px-2 leading-relaxed ${
-                                    opt.isCorrect ? 'text-emerald-800' : 'text-rose-800'
+                                    opt.isCorrect
+                                      ? 'text-emerald-700 dark:text-emerald-300'
+                                      : 'text-destructive'
                                   }`}
                                 >
                                   {opt.feedback[lang]}
@@ -1139,56 +1175,64 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
               </div>
 
               {/* Right Zone (~42%): Live Variable & Memory Inspector + Stack/Heap + Stdout */}
-              <div className="lg:col-span-5 p-5 space-y-5 bg-white">
+              <div className="lg:col-span-5 p-5 space-y-5 bg-card">
                 {/* Variables & Memory Map */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                    <Cpu className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                    <Cpu className="w-3.5 h-3.5 text-primary" />
                     <span>{c.varsMemoryHeading}</span>
                   </div>
-                  <div className="rounded-md border border-slate-200 overflow-x-auto">
-                    <table className="w-full text-left text-xs font-mono tabular-nums">
-                      <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                        <tr>
-                          <th className="px-2.5 py-2 font-medium">{c.colName}</th>
-                          <th className="px-2.5 py-2 font-medium">{c.colType}</th>
-                          <th className="px-2.5 py-2 font-medium">{c.colAddr}</th>
-                          <th className="px-2.5 py-2 font-medium">{c.colValue}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
+                  <div className="rounded-md border border-border overflow-hidden">
+                    <Table className="font-mono text-xs tabular-nums">
+                      <TableHeader>
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                          <TableHead className="px-2.5 h-8">{c.colName}</TableHead>
+                          <TableHead className="px-2.5 h-8">{c.colType}</TableHead>
+                          <TableHead className="px-2.5 h-8">{c.colAddr}</TableHead>
+                          <TableHead className="px-2.5 h-8">{c.colValue}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {currentFrame.variables.map((v, i) => (
-                          <tr
+                          <TableRow
                             key={`${v.name}-${i}`}
-                            className={v.changed ? 'bg-emerald-50/80' : 'bg-white'}
+                            className={v.changed ? 'bg-emerald-500/10' : ''}
                           >
-                            <td className="px-2.5 py-2 font-semibold text-slate-900">{v.name}</td>
-                            <td className="px-2.5 py-2 text-slate-500">{v.type}</td>
-                            <td className="px-2.5 py-2 text-slate-500">{v.address}</td>
-                            <td
-                              className={`px-2.5 py-2 font-semibold ${
-                                v.changed ? 'text-emerald-700' : 'text-slate-800'
+                            <TableCell className="px-2.5 py-2 font-semibold text-foreground">
+                              {v.name}
+                            </TableCell>
+                            <TableCell className="px-2.5 py-2 text-muted-foreground">
+                              {v.type}
+                            </TableCell>
+                            <TableCell className="px-2.5 py-2 text-muted-foreground">
+                              {v.address}
+                            </TableCell>
+                            <TableCell
+                              className={`px-2.5 py-2 font-semibold whitespace-normal ${
+                                v.changed
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : 'text-foreground'
                               }`}
                             >
                               {v.value}
                               {v.note ? (
-                                <span className="block font-sans text-[11px] font-normal text-slate-500">
+                                <span className="block font-sans text-[11px] font-normal text-muted-foreground">
                                   {v.note}
                                 </span>
                               ) : null}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 </div>
 
                 {/* Call Stack (when present) */}
                 {currentFrame.callStack && currentFrame.callStack.length > 0 && (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                      <Layers className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <Layers className="w-3.5 h-3.5 text-primary" />
                       <span>{c.callStackHeading}</span>
                     </div>
                     <div className="space-y-1.5">
@@ -1197,10 +1241,10 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                           key={`${sf.fnName}-${idx}`}
                           className={`rounded-md border px-3 py-2 text-xs font-mono flex items-center justify-between gap-2 ${
                             sf.status === 'active'
-                              ? 'border-blue-200 bg-[#EFF6FF]/70 text-[#1D4ED8]'
+                              ? 'border-primary/40 bg-primary/10 text-primary'
                               : sf.status === 'returning'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                                : 'border-slate-200 bg-slate-50 text-slate-600'
+                                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                : 'border-border bg-muted/40 text-muted-foreground'
                           }`}
                         >
                           <span className="font-semibold">{sf.fnName}</span>
@@ -1214,8 +1258,8 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                 {/* Heap Memory (when present) */}
                 {currentFrame.heapBlocks && currentFrame.heapBlocks.length > 0 && (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                      <Cpu className="w-3.5 h-3.5 text-emerald-700" />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <Cpu className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>{c.heapHeading}</span>
                     </div>
                     <div className="space-y-1.5">
@@ -1224,8 +1268,8 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                           key={`${hb.address}-${idx}`}
                           className={`rounded-md border px-3 py-2 text-xs font-mono space-y-1 ${
                             hb.status === 'allocated'
-                              ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
-                              : 'border-rose-200 bg-rose-50/70 text-rose-900'
+                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
+                              : 'border-destructive/40 bg-destructive/10 text-destructive'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -1241,13 +1285,13 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
 
                 {/* Stdout Console */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                    <Terminal className="w-3.5 h-3.5 text-slate-600" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                    <Terminal className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>{c.stdoutHeading}</span>
                   </div>
-                  <div className="rounded-md bg-slate-900 text-slate-100 p-3 font-mono text-xs min-h-[54px] space-y-1">
+                  <div className="rounded-md border border-border bg-zinc-950 text-zinc-100 p-3 font-mono text-xs min-h-[54px] space-y-1">
                     {currentFrame.stdout.length === 0 ? (
-                      <span className="text-slate-400">{c.stdoutEmpty}</span>
+                      <span className="text-zinc-400">{c.stdoutEmpty}</span>
                     ) : (
                       currentFrame.stdout.map((line, i) => <div key={i}>{line}</div>)
                     )}
@@ -1255,72 +1299,75 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                 </div>
               </div>
             </div>
-          </section>
+          </Card>
 
           {/* Growing Dry-Run Trace Table */}
-          <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-            <div className="px-5 py-3 border-b border-slate-200">
-              <h3 className="text-sm font-semibold text-slate-900">{c.traceTableHeading}</h3>
+          <Card className="py-0 gap-0 overflow-hidden">
+            <div className="px-5 py-3 border-b border-border">
+              <h3 className="text-sm font-semibold text-foreground">{c.traceTableHeading}</h3>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono tabular-nums">
-                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                  <tr>
-                    <th className="px-4 py-2 font-medium">#</th>
-                    {topic.traceColumns.map((col) => (
-                      <th key={col} className="px-4 py-2 font-medium whitespace-nowrap">
-                        {col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {visibleTraceFrames.map((fr) => {
-                    const isCurrent = fr.stepNumber === currentFrame.stepNumber;
-                    return (
-                      <tr
-                        key={fr.stepNumber}
-                        className={isCurrent ? 'bg-[#EFF6FF]/60 font-semibold text-slate-900' : 'text-slate-700'}
-                      >
-                        <td className="px-4 py-2 text-slate-400">{fr.stepNumber}</td>
-                        {topic.traceColumns.map((col) => (
-                          <td key={col} className="px-4 py-2 whitespace-nowrap">
-                            {fr.traceRow[col] ?? '—'}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
+            <Table className="font-mono text-xs tabular-nums">
+              <TableHeader>
+                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableHead className="px-4 h-9">#</TableHead>
+                  {topic.traceColumns.map((col) => (
+                    <TableHead key={col} className="px-4 h-9 whitespace-nowrap">
+                      {col}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visibleTraceFrames.map((fr) => {
+                  const isCurrent = fr.stepNumber === currentFrame.stepNumber;
+                  return (
+                    <TableRow
+                      key={fr.stepNumber}
+                      className={
+                        isCurrent ? 'bg-primary/10 font-semibold text-foreground' : 'text-foreground/80'
+                      }
+                    >
+                      <TableCell className="px-4 py-2 text-muted-foreground">{fr.stepNumber}</TableCell>
+                      {topic.traceColumns.map((col) => (
+                        <TableCell key={col} className="px-4 py-2 whitespace-nowrap">
+                          {fr.traceRow[col] ?? '—'}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </Card>
 
           {/* Gate 2 Completion Status */}
           {gate.gate2Done ? (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5 text-sm font-medium text-emerald-900">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>{c.dryRunDoneTitle}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleSelectGate(3)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer"
-              >
-                <span>{c.proceedGate3Btn}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <Card className="border-emerald-500/40 bg-emerald-500/10" size="sm">
+              <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5 text-sm font-medium text-emerald-900 dark:text-emerald-200">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>{c.dryRunDoneTitle}</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleSelectGate(3)}
+                  className="whitespace-nowrap"
+                >
+                  <span>{c.proceedGate3Btn}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </CardContent>
+            </Card>
           ) : (
             frameIndex === topic.dryRunFrames.length - 1 &&
             gate.clearedPredictionsCount < gate.totalPredictions && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs sm:text-sm text-amber-900 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-                <span>
+              <Alert className="border-amber-500/40 bg-amber-500/10">
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <AlertDescription className="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
                   {c.dryRunNeedPred(gate.clearedPredictionsCount, gate.totalPredictions)}
-                </span>
-              </div>
+                </AlertDescription>
+              </Alert>
             )
           )}
         </div>
@@ -1333,12 +1380,12 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
         <div className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">{c.quizHeading}</h2>
-              <p className="text-sm text-slate-600">{c.quizSub}</p>
+              <h2 className="text-lg font-semibold text-foreground">{c.quizHeading}</h2>
+              <p className="text-sm text-muted-foreground">{c.quizSub}</p>
             </div>
-            <span className="text-xs font-mono font-semibold text-slate-600 tabular-nums">
+            <Badge variant="outline" className="font-mono text-xs tabular-nums">
               {c.quizProgress(gate.passedQuizCount, gate.totalQuizCount)}
-            </span>
+            </Badge>
           </div>
 
           <div className="space-y-4">
@@ -1349,119 +1396,136 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
               const hintOpen = Boolean(openHints[q.id]);
 
               return (
-                <article
+                <Card
                   key={q.id}
-                  className={`rounded-lg border bg-white p-5 space-y-4 ${
-                    passed ? 'border-emerald-200' : 'border-slate-200'
-                  }`}
+                  className={passed ? 'border-emerald-500/40' : ''}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="text-sm sm:text-[15px] font-semibold text-slate-900">
-                      <span className="font-mono text-xs text-slate-400 mr-2">
-                        Q{qIdx + 1}.
-                      </span>
-                      {q.prompt[lang]}
-                    </p>
-                    {passed && (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 shrink-0">
-                        <CheckCircle2 className="w-4 h-4" />
-                        {c.verifiedLabel}
-                      </span>
-                    )}
-                  </div>
-
-                  {q.codeSnippet && (
-                    <pre className="rounded-md bg-slate-50 border border-slate-200 p-3.5 font-mono text-xs text-slate-800 overflow-x-auto">
-                      {q.codeSnippet}
-                    </pre>
-                  )}
-
-                  <div className="space-y-2">
-                    {q.options.map((opt) => {
-                      const isChosen = selectedOptId === opt.id;
-                      const showCorrect = (passed && opt.isCorrect) || (isChosen && opt.isCorrect);
-                      const showWrong = isChosen && !opt.isCorrect;
-
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleSelectQuizOption(q.id, opt.id, opt.isCorrect)}
-                          className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors flex items-start gap-2.5 cursor-pointer ${
-                            showCorrect
-                              ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium'
-                              : showWrong
-                                ? 'border-rose-400 bg-rose-50 text-rose-950'
-                                : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
-                          }`}
+                  <CardContent className="space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p className="text-sm sm:text-[15px] font-semibold text-foreground">
+                        <span className="font-mono text-xs text-muted-foreground mr-2">
+                          Q{qIdx + 1}.
+                        </span>
+                        {q.prompt[lang]}
+                      </p>
+                      {passed && (
+                        <Badge
+                          variant="secondary"
+                          className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0"
                         >
-                          <span className="font-mono text-xs uppercase text-slate-400 mt-0.5 shrink-0">
-                            ({opt.id})
-                          </span>
-                          <span className="flex-1">{opt.label}</span>
-                          {showCorrect && (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                          )}
-                          {showWrong && (
-                            <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {selectedOpt && (
-                    <div
-                      className={`rounded-md px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
-                        selectedOpt.isCorrect
-                          ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                          : 'bg-rose-50 text-rose-900 border border-rose-200'
-                      }`}
-                    >
-                      <p>{selectedOpt.feedback[lang]}</p>
-                      {!selectedOpt.isCorrect && (
-                        <p className="mt-1 font-medium text-rose-800">{c.tryAgainLabel}</p>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {c.verifiedLabel}
+                        </Badge>
                       )}
                     </div>
-                  )}
 
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenHints((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
-                      }
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-                    >
-                      <HelpCircle className="w-3.5 h-3.5" />
-                      <span>{hintOpen ? c.hideHintBtn : c.showHintBtn}</span>
-                    </button>
-                    {hintOpen && (
-                      <p className="mt-2 rounded-md bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700 leading-relaxed">
-                        {q.hint[lang]}
-                      </p>
+                    {q.codeSnippet && (
+                      <pre className="rounded-md bg-muted/50 border border-border p-3.5 font-mono text-xs text-foreground overflow-x-auto">
+                        {q.codeSnippet}
+                      </pre>
                     )}
-                  </div>
-                </article>
+
+                    <div className="space-y-2">
+                      {q.options.map((opt) => {
+                        const isChosen = selectedOptId === opt.id;
+                        const showCorrect = (passed && opt.isCorrect) || (isChosen && opt.isCorrect);
+                        const showWrong = isChosen && !opt.isCorrect;
+
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleSelectQuizOption(q.id, opt.id, opt.isCorrect)}
+                            className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors flex items-start gap-2.5 cursor-pointer ${
+                              showCorrect
+                                ? 'border-emerald-500 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 font-medium'
+                                : showWrong
+                                  ? 'border-destructive bg-destructive/10 text-destructive'
+                                  : 'border-border bg-card text-foreground hover:bg-muted/50'
+                            }`}
+                          >
+                            <span className="font-mono text-xs uppercase text-muted-foreground mt-0.5 shrink-0">
+                              ({opt.id})
+                            </span>
+                            <span className="flex-1">{opt.label}</span>
+                            {showCorrect && (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                            )}
+                            {showWrong && (
+                              <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedOpt && (
+                      <Alert
+                        variant={selectedOpt.isCorrect ? 'default' : 'destructive'}
+                        className={
+                          selectedOpt.isCorrect
+                            ? 'border-emerald-500/40 bg-emerald-500/10'
+                            : ''
+                        }
+                      >
+                        <AlertDescription
+                          className={
+                            selectedOpt.isCorrect
+                              ? 'text-emerald-900 dark:text-emerald-200 leading-relaxed'
+                              : 'leading-relaxed'
+                          }
+                        >
+                          <p>{selectedOpt.feedback[lang]}</p>
+                          {!selectedOpt.isCorrect && (
+                            <p className="mt-1 font-medium">{c.tryAgainLabel}</p>
+                          )}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    <div>
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="xs"
+                        onClick={() =>
+                          setOpenHints((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                        }
+                        className="px-0"
+                      >
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        <span>{hintOpen ? c.hideHintBtn : c.showHintBtn}</span>
+                      </Button>
+                      {hintOpen && (
+                        <p className="mt-2 rounded-md bg-muted/50 border border-border px-3 py-2 text-xs text-muted-foreground leading-relaxed">
+                          {q.hint[lang]}
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
               );
             })}
           </div>
 
           {gate.gate3Done && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5 text-sm font-medium text-emerald-900">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>{c.quizDoneTitle}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleSelectGate(4)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer"
-              >
-                <span>{c.proceedGate4Btn}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <Card className="border-emerald-500/40 bg-emerald-500/10" size="sm">
+              <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5 text-sm font-medium text-emerald-900 dark:text-emerald-200">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>{c.quizDoneTitle}</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleSelectGate(4)}
+                  className="whitespace-nowrap"
+                >
+                  <span>{c.proceedGate4Btn}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}
@@ -1471,154 +1535,163 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
       {/* ===================================================================== */}
       {activeGate === 4 && (
         <div className="space-y-6">
-          <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4ED8]">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <ShieldCheck className="w-4 h-4" />
                 <span>{c.gate4Heading}</span>
               </div>
-              <p className="text-sm text-slate-600 leading-relaxed">{c.gate4Sub}</p>
-            </div>
+              <CardDescription className="text-sm leading-relaxed">{c.gate4Sub}</CardDescription>
+            </CardHeader>
 
-            {/* Teach-Back Prompt */}
-            <div className="rounded-md bg-slate-50 border border-slate-200 p-4 text-sm font-medium text-slate-900 leading-relaxed">
-              {topic.conceptGate.prompt[lang]}
-            </div>
+            <CardContent className="space-y-5">
+              {/* Teach-Back Prompt */}
+              <div className="rounded-md bg-muted/50 border border-border p-4 text-sm font-medium text-foreground leading-relaxed">
+                {topic.conceptGate.prompt[lang]}
+              </div>
 
-            {/* Learner Explanation Form */}
-            <div className="space-y-2.5">
-              <textarea
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onBlur={() => onSaveDraft(topic.id, draft)}
-                rows={5}
-                maxLength={1800}
-                placeholder={c.textareaPlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-100"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-mono text-slate-500 tabular-nums">
-                  {c.charCount(draft.trim().length)}
-                </span>
-                <div className="flex flex-wrap items-center gap-3">
-                  {!showFallback && !gate.isMastered && (
-                    <button
+              {/* Learner Explanation Form */}
+              <div className="space-y-2.5">
+                <Textarea
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onBlur={() => onSaveDraft(topic.id, draft)}
+                  rows={5}
+                  maxLength={1800}
+                  placeholder={c.textareaPlaceholder}
+                  className="leading-relaxed"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs font-mono text-muted-foreground tabular-nums">
+                    {c.charCount(draft.trim().length)}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {!showFallback && !gate.isMastered && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="xs"
+                        onClick={() => setShowFallback(true)}
+                        className="text-muted-foreground"
+                      >
+                        {c.fallbackToggleBtn}
+                      </Button>
+                    )}
+                    <Button
                       type="button"
-                      onClick={() => setShowFallback(true)}
-                      className="text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline cursor-pointer"
+                      onClick={handleVerifyConcept}
+                      disabled={isCheckingAi || draft.trim().length < 15}
+                      className="whitespace-nowrap"
                     >
-                      {c.fallbackToggleBtn}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleVerifyConcept}
-                    disabled={isCheckingAi || draft.trim().length < 15}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-40 transition-colors whitespace-nowrap cursor-pointer"
-                  >
-                    {isCheckingAi ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{c.verifyingBtn}</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>{c.verifyBtn}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* AI Service Error Banner */}
-            {aiError && (
-              <div
-                role="alert"
-                className="rounded-md border border-amber-300 bg-amber-50 p-3.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5"
-              >
-                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                <span>{aiError}</span>
-              </div>
-            )}
-
-            {/* Structured AI Feedback */}
-            {progress.lastAiFeedback && (
-              <div
-                className={`rounded-lg border p-4 sm:p-5 space-y-4 ${
-                  progress.lastAiFeedback.understood
-                    ? 'border-emerald-200 bg-emerald-50/60'
-                    : 'border-amber-200 bg-amber-50/50'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-sm font-semibold ${
-                      progress.lastAiFeedback.understood ? 'text-emerald-800' : 'text-amber-900'
-                    }`}
-                  >
-                    {progress.lastAiFeedback.understood ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    ) : (
-                      <AlertTriangle className="w-4 h-4 text-amber-700" />
-                    )}
-                    {progress.lastAiFeedback.understood ? c.passedVerdict : c.reviseVerdict}
-                  </span>
-                  <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
-                    {c.masteryScoreLabel}: {progress.lastAiFeedback.masteryScore} / 100
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-                  {progress.lastAiFeedback.coveredConcepts.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="font-semibold text-emerald-800">{c.coveredLabel}</p>
-                      <ul className="list-disc pl-4 space-y-1 text-slate-700">
-                        {progress.lastAiFeedback.coveredConcepts.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {progress.lastAiFeedback.missingOrWrongConcepts.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="font-semibold text-rose-800">{c.missingLabel}</p>
-                      <ul className="list-disc pl-4 space-y-1 text-slate-700">
-                        {progress.lastAiFeedback.missingOrWrongConcepts.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-1.5 text-xs sm:text-sm">
-                  <p className="font-semibold text-slate-800">{c.socraticLabel}</p>
-                  <p className="text-slate-700 leading-relaxed">
-                    {progress.lastAiFeedback.socraticFollowUp}
-                  </p>
-                </div>
-
-                {progress.lastAiFeedback.nextHint && !progress.lastAiFeedback.understood && (
-                  <div className="rounded-md bg-white border border-amber-200 px-3.5 py-2.5 text-xs text-slate-700">
-                    <span className="font-semibold text-amber-900">{c.hintLabel}: </span>
-                    {progress.lastAiFeedback.nextHint}
+                      {isCheckingAi ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>{c.verifyingBtn}</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShieldCheck className="w-4 h-4" />
+                          <span>{c.verifyBtn}</span>
+                        </>
+                      )}
+                    </Button>
                   </div>
-                )}
+                </div>
               </div>
-            )}
-          </section>
+
+              {/* AI Service Error Banner */}
+              {aiError && (
+                <Alert className="border-amber-500/45 bg-amber-500/10">
+                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  <AlertDescription className="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                    {aiError}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {/* Structured AI Feedback */}
+              {progress.lastAiFeedback && (
+                <div
+                  className={`rounded-lg border p-4 sm:p-5 space-y-4 ${
+                    progress.lastAiFeedback.understood
+                      ? 'border-emerald-500/40 bg-emerald-500/10'
+                      : 'border-amber-500/40 bg-amber-500/10'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-sm font-semibold ${
+                        progress.lastAiFeedback.understood
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : 'text-amber-800 dark:text-amber-300'
+                      }`}
+                    >
+                      {progress.lastAiFeedback.understood ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4" />
+                      )}
+                      {progress.lastAiFeedback.understood ? c.passedVerdict : c.reviseVerdict}
+                    </span>
+                    <Badge variant="secondary" className="font-mono text-xs tabular-nums">
+                      {c.masteryScoreLabel}: {progress.lastAiFeedback.masteryScore} / 100
+                    </Badge>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    {progress.lastAiFeedback.coveredConcepts.length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="font-semibold text-emerald-700 dark:text-emerald-400">
+                          {c.coveredLabel}
+                        </p>
+                        <ul className="list-disc pl-4 space-y-1 text-foreground/85">
+                          {progress.lastAiFeedback.coveredConcepts.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {progress.lastAiFeedback.missingOrWrongConcepts.length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="font-semibold text-destructive">{c.missingLabel}</p>
+                        <ul className="list-disc pl-4 space-y-1 text-foreground/85">
+                          {progress.lastAiFeedback.missingOrWrongConcepts.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5 text-xs sm:text-sm">
+                    <p className="font-semibold text-foreground">{c.socraticLabel}</p>
+                    <p className="text-foreground/85 leading-relaxed">
+                      {progress.lastAiFeedback.socraticFollowUp}
+                    </p>
+                  </div>
+
+                  {progress.lastAiFeedback.nextHint && !progress.lastAiFeedback.understood && (
+                    <div className="rounded-md bg-card border border-amber-500/35 px-3.5 py-2.5 text-xs text-foreground/85">
+                      <span className="font-semibold text-amber-800 dark:text-amber-300">
+                        {c.hintLabel}:{' '}
+                      </span>
+                      {progress.lastAiFeedback.nextHint}
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Strict 2-Question Fallback Verification Challenge */}
           {showFallback && !gate.isMastered && (
-            <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
-              <div className="space-y-1">
-                <h3 className="text-base font-semibold text-slate-900">{c.fallbackTitle}</h3>
-                <p className="text-xs sm:text-sm text-slate-600">{c.fallbackSub}</p>
-              </div>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">{c.fallbackTitle}</CardTitle>
+                <CardDescription className="text-xs sm:text-sm">{c.fallbackSub}</CardDescription>
+              </CardHeader>
 
-              <div className="space-y-4">
+              <CardContent className="space-y-4">
                 {topic.conceptGate.fallbackChecks.map((fc, idx) => {
                   const passed = progress.passedFallbackIds.includes(fc.id);
                   const chosenId = fallbackChoices[fc.id];
@@ -1628,18 +1701,18 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                     <div
                       key={fc.id}
                       className={`rounded-lg border p-4 space-y-3 ${
-                        passed ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'
+                        passed ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-border'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold text-slate-900">
-                          <span className="font-mono text-xs text-slate-400 mr-2">
+                        <p className="text-sm font-semibold text-foreground">
+                          <span className="font-mono text-xs text-muted-foreground mr-2">
                             #{idx + 1}
                           </span>
                           {fc.prompt[lang]}
                         </p>
                         {passed && (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         )}
                       </div>
 
@@ -1658,13 +1731,13 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                               }
                               className={`w-full text-left px-3.5 py-2.5 rounded-md border text-xs sm:text-sm transition-colors cursor-pointer ${
                                 showOk
-                                  ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium'
+                                  ? 'border-emerald-500 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 font-medium'
                                   : showBad
-                                    ? 'border-rose-400 bg-rose-50 text-rose-950'
-                                    : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                                    ? 'border-destructive bg-destructive/10 text-destructive'
+                                    : 'border-border bg-card text-foreground hover:bg-muted/50'
                               }`}
                             >
-                              <span className="font-mono uppercase text-slate-400 mr-2">
+                              <span className="font-mono uppercase text-muted-foreground mr-2">
                                 ({opt.id})
                               </span>
                               {opt.label}
@@ -1676,7 +1749,9 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                       {chosenOpt && (
                         <p
                           className={`text-xs leading-relaxed ${
-                            chosenOpt.isCorrect ? 'text-emerald-800' : 'text-rose-800'
+                            chosenOpt.isCorrect
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-destructive'
                           }`}
                         >
                           {chosenOpt.feedback[lang]}
@@ -1685,52 +1760,58 @@ export const CTopicWorkspace: React.FC<CTopicWorkspaceProps> = ({
                     </div>
                   );
                 })}
-              </div>
-            </section>
+              </CardContent>
+            </Card>
           )}
 
           {/* Mastered Celebration & Unlock Next Topic CTA */}
           {gate.isMastered && (
-            <section className="rounded-lg border border-emerald-300 bg-emerald-50 p-5 sm:p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    <h3 className="text-lg font-semibold text-emerald-950">
-                      {c.masteredBannerTitle(topic.sequence)}
-                    </h3>
-                    <p className="text-sm text-emerald-900">{c.masteredBannerSub}</p>
+            <Card className="border-emerald-500/45 bg-emerald-500/10">
+              <CardContent className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-semibold text-emerald-900 dark:text-emerald-200">
+                        {c.masteredBannerTitle(topic.sequence)}
+                      </h3>
+                      <p className="text-sm text-emerald-800 dark:text-emerald-300">
+                        {c.masteredBannerSub}
+                      </p>
+                    </div>
                   </div>
+
+                  {nextTopic ? (
+                    <Button
+                      type="button"
+                      onClick={() => onOpenCTopic(nextTopic.id)}
+                      className="whitespace-nowrap shrink-0"
+                    >
+                      <span>{c.unlockNextBtn(nextTopic.sequence, nextTopic.title[lang])}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      onClick={onBackToRoadmap}
+                      className="whitespace-nowrap shrink-0"
+                    >
+                      <span>{c.allCompleteBtn}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  )}
                 </div>
 
-                {nextTopic ? (
-                  <button
-                    type="button"
-                    onClick={() => onOpenCTopic(nextTopic.id)}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <span>{c.unlockNextBtn(nextTopic.sequence, nextTopic.title[lang])}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onBackToRoadmap}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <span>{c.allCompleteBtn}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-
-              <div className="rounded-md bg-white/90 border border-emerald-200 p-4 space-y-1">
-                <p className="text-xs font-semibold text-emerald-900">{c.modelIdeaHeading}</p>
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  {topic.conceptGate.modelIdea[lang]}
-                </p>
-              </div>
-            </section>
+                <div className="rounded-md bg-card border border-emerald-500/30 p-4 space-y-1">
+                  <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                    {c.modelIdeaHeading}
+                  </p>
+                  <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                    {topic.conceptGate.modelIdea[lang]}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}

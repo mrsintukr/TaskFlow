@@ -45,6 +45,38 @@ import {
 } from '../types/mockExam';
 import { PyqGroup, PyqQuestion } from '../types/pyq';
 import { CodeBlock } from './CodeBlock';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
 
 interface MockExamViewProps {
   state: LearnerState;
@@ -651,209 +683,192 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
 
     const gradeColor =
       activeReport.grade === 'O' || activeReport.grade === 'E'
-        ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+        ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
         : activeReport.grade === 'A' || activeReport.grade === 'B'
-          ? 'text-[#1D4ED8] bg-[#EFF6FF] border-blue-200'
+          ? 'text-primary bg-primary/10 border-primary/30'
           : activeReport.grade === 'C' || activeReport.grade === 'D'
-            ? 'text-amber-800 bg-amber-50 border-amber-200'
-            : 'text-rose-700 bg-rose-50 border-rose-200';
+            ? 'text-amber-800 dark:text-amber-300 bg-amber-500/10 border-amber-500/30'
+            : 'text-destructive bg-destructive/10 border-destructive/30';
 
     return (
       <div className="space-y-6">
         {/* Report Card Hero */}
-        <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+        <Card>
+          <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-border pb-5">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-muted-foreground">
                 {activeReport.preset === 'full_70' ? c.fullTitle : c.sprintTitle} ·{' '}
                 {new Date(activeReport.completedAt).toLocaleDateString()}
               </p>
-              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
+              <CardTitle className="text-xl sm:text-2xl font-semibold tracking-tight">
                 {c.reportTitle}
-              </h2>
-              <p className="text-sm text-slate-600">{gradeMeta.remark[lang]}</p>
+              </CardTitle>
+              <CardDescription className="text-sm">{gradeMeta.remark[lang]}</CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setActiveReport(null)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+                className="whitespace-nowrap"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>{c.backLobbyBtn}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                size="sm"
                 onClick={handleStartNewExam}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer"
+                className="whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>{c.takeAnotherBtn}</span>
-              </button>
+              </Button>
             </div>
-          </div>
+          </CardHeader>
 
-          <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
-              <p className="text-xs text-slate-500">{c.colScore}</p>
-              <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-                {activeReport.totalScore} / {activeReport.maxMarks}
-              </p>
-              <p className="mt-0.5 font-mono text-xs text-slate-500 tabular-nums">
-                {activeReport.percentage}%
-              </p>
-            </div>
+          <CardContent className="space-y-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-lg border border-border bg-muted/40 p-4">
+                <p className="text-xs text-muted-foreground">{c.colScore}</p>
+                <p className="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                  {activeReport.totalScore} / {activeReport.maxMarks}
+                </p>
+                <p className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                  {activeReport.percentage}%
+                </p>
+              </div>
 
-            <div className={`rounded-lg border p-4 ${gradeColor}`}>
-              <p className="text-xs opacity-80">{c.colGrade}</p>
-              <div className="mt-1 flex items-baseline gap-2.5">
-                <span className="font-display text-3xl font-bold tabular-nums">
-                  {activeReport.grade}
-                </span>
-                <span className="font-mono text-xs font-medium tabular-nums">
-                  {c.gradePointLabel}: {activeReport.gradePoint} / 10
-                </span>
+              <div className={`rounded-lg border p-4 ${gradeColor}`}>
+                <p className="text-xs opacity-80">{c.colGrade}</p>
+                <div className="mt-1 flex items-baseline gap-2.5">
+                  <span className="text-3xl font-bold tabular-nums">
+                    {activeReport.grade}
+                  </span>
+                  <span className="font-mono text-xs font-medium tabular-nums">
+                    {c.gradePointLabel}: {activeReport.gradePoint} / 10
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border bg-muted/40 p-4">
+                <p className="text-xs text-muted-foreground">{c.groupA}</p>
+                <p className="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                  {activeReport.results
+                    .filter((r) => r.group === 'A')
+                    .reduce((s, r) => s + r.awardedMarks, 0)}{' '}
+                  / 10
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-border bg-muted/40 p-4">
+                <p className="text-xs text-muted-foreground">{c.timeUsedLabel}</p>
+                <p className="mt-1 font-mono text-2xl font-semibold text-foreground tabular-nums">
+                  {formatCountdown(activeReport.durationUsedSeconds)}
+                </p>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
-              <p className="text-xs text-slate-500">{c.groupA}</p>
-              <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-                {activeReport.results
-                  .filter((r) => r.group === 'A')
-                  .reduce((s, r) => s + r.awardedMarks, 0)}{' '}
-                / 10
-              </p>
-            </div>
+            {/* Offline / Self-Score Banner */}
+            {(activeReport.aiGradingUnavailable || hasWrittenUnscored) && (
+              <Alert className="border-amber-500/40 bg-amber-500/10">
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <AlertTitle className="text-amber-900 dark:text-amber-200">
+                  {c.offlineBannerTitle}
+                </AlertTitle>
+                <AlertDescription className="text-amber-900/90 dark:text-amber-100/90 leading-relaxed">
+                  {c.offlineBannerBody}
+                </AlertDescription>
+              </Alert>
+            )}
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
-              <p className="text-xs text-slate-500">{c.timeUsedLabel}</p>
-              <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-                {formatCountdown(activeReport.durationUsedSeconds)}
-              </p>
-            </div>
-          </div>
-
-          {/* Offline / Self-Score Banner */}
-          {(activeReport.aiGradingUnavailable || hasWrittenUnscored) && (
-            <div
-              role="status"
-              className="mt-5 rounded-lg border border-amber-200 bg-amber-50/70 p-4 flex items-start gap-3"
-            >
-              <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-amber-950">{c.offlineBannerTitle}</p>
-                <p className="text-amber-900/90 leading-relaxed">{c.offlineBannerBody}</p>
-              </div>
-            </div>
-          )}
-
-          {/* AI Examiner Overall Advice */}
-          {activeReport.overallAdvice && (
-            <div className="mt-5 rounded-lg border border-blue-200 bg-[#EFF6FF]/50 p-4 flex items-start gap-3">
-              <Sparkles className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-slate-900">{c.examinerSummaryTitle}</p>
-                <p className="text-slate-700 leading-relaxed">{activeReport.overallAdvice}</p>
-              </div>
-            </div>
-          )}
-        </section>
+            {/* AI Examiner Overall Advice */}
+            {activeReport.overallAdvice && (
+              <Alert className="border-primary/30 bg-primary/5">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <AlertTitle>{c.examinerSummaryTitle}</AlertTitle>
+                <AlertDescription className="leading-relaxed">
+                  {activeReport.overallAdvice}
+                </AlertDescription>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Unit 1-4 Breakdown */}
-        <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">{c.unitBreakdownTitle}</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {activeReport.unitBreakdown.map((u) => {
-              const pct = u.percentage ?? 0;
-              const isWeak = u.possible > 0 && pct < 65;
-              const weakResult = activeReport.results.find(
-                (r) => r.unit === u.unit && r.countedInTotal && r.awardedMarks < r.maxMarks
-              );
-              const weakPyq = weakResult ? getPyqById(weakResult.pyqId) : undefined;
-              const targetLessonId = weakPyq?.lessonId ?? getDefaultLessonForUnit(u.unit);
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{c.unitBreakdownTitle}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {activeReport.unitBreakdown.map((u) => {
+                const pct = u.percentage ?? 0;
+                const isWeak = u.possible > 0 && pct < 65;
+                const weakResult = activeReport.results.find(
+                  (r) => r.unit === u.unit && r.countedInTotal && r.awardedMarks < r.maxMarks
+                );
+                const weakPyq = weakResult ? getPyqById(weakResult.pyqId) : undefined;
+                const targetLessonId = weakPyq?.lessonId ?? getDefaultLessonForUnit(u.unit);
 
-              return (
-                <div
-                  key={u.unit}
-                  className="rounded-lg border border-slate-200 bg-slate-50/40 p-4 flex flex-col justify-between gap-3"
-                >
-                  <div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-700">
-                        {c.unitLabel(u.unit)}
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
-                        {u.possible > 0 ? `${u.earned}/${u.possible}` : '—'}
-                      </span>
-                    </div>
-                    <div className="mt-2 w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-300 ${
-                          u.possible === 0
-                            ? 'bg-slate-300'
-                            : pct >= 75
-                              ? 'bg-emerald-600'
-                              : pct >= 50
-                                ? 'bg-amber-500'
-                                : 'bg-rose-600'
-                        }`}
-                        style={{ width: `${u.possible > 0 ? pct : 0}%` }}
+                return (
+                  <div
+                    key={u.unit}
+                    className="rounded-lg border border-border bg-muted/30 p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-xs font-semibold text-foreground">
+                          {c.unitLabel(u.unit)}
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                          {u.possible > 0 ? `${u.earned}/${u.possible}` : '—'}
+                        </span>
+                      </div>
+                      <Progress
+                        value={u.possible > 0 ? pct : 0}
+                        className="[&_[data-slot=progress-track]]:h-1.5"
                       />
                     </div>
-                  </div>
 
-                  {isWeak && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenLesson(targetLessonId)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-                    >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>{c.studyWeakLesson}</span>
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                    {isWeak && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="xs"
+                        onClick={() => onOpenLesson(targetLessonId)}
+                        className="justify-start px-0"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>{c.studyWeakLesson}</span>
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Question-by-Question Review */}
-        <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-base font-semibold text-slate-900">{c.reviewHeading}</h3>
-            <div
-              className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80"
-              role="tablist"
+        <Card className="py-0 gap-0 overflow-hidden">
+          <div className="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-base font-semibold text-foreground">{c.reviewHeading}</h3>
+            <Tabs
+              value={reportFilter}
+              onValueChange={(val) => setReportFilter(val as 'ALL' | PyqGroup)}
             >
-              {(
-                [
-                  { id: 'ALL', label: c.filterAll },
-                  { id: 'A', label: c.groupA },
-                  { id: 'B', label: c.groupB },
-                  { id: 'C', label: c.groupC },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={reportFilter === tab.id}
-                  onClick={() => setReportFilter(tab.id)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    reportFilter === tab.id
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+              <TabsList>
+                <TabsTrigger value="ALL">{c.filterAll}</TabsTrigger>
+                <TabsTrigger value="A">{c.groupA}</TabsTrigger>
+                <TabsTrigger value="B">{c.groupB}</TabsTrigger>
+                <TabsTrigger value="C">{c.groupC}</TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-border">
             {filteredResults.map((res, idx) => {
               const q = getPyqById(res.pyqId);
               if (!q) return null;
@@ -864,23 +879,25 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                   : [0, 3, 6, 9, 12, 15];
 
               const statusIcon = !res.countedInTotal ? (
-                <span className="text-xs text-slate-400 font-medium">{c.notCountedLabel}</span>
+                <Badge variant="outline" className="text-muted-foreground font-normal">
+                  {c.notCountedLabel}
+                </Badge>
               ) : res.awardedMarks >= res.maxMarks * 0.7 ? (
-                <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-emerald-700 tabular-nums">
+                <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
                     {res.awardedMarks}/{res.maxMarks}
                   </span>
                 </span>
               ) : res.awardedMarks > 0 ? (
-                <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-amber-700 tabular-nums">
+                <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
                   <AlertTriangle className="w-4 h-4" />
                   <span>
                     {res.awardedMarks}/{res.maxMarks}
                   </span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-rose-700 tabular-nums">
+                <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-destructive tabular-nums">
                   <XCircle className="w-4 h-4" />
                   <span>
                     0/{res.maxMarks}
@@ -889,7 +906,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
               );
 
               return (
-                <div key={res.pyqId} className="bg-white">
+                <div key={res.pyqId} className="bg-card">
                   <button
                     type="button"
                     onClick={() =>
@@ -899,11 +916,11 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                       }))
                     }
                     aria-expanded={isOpen}
-                    className="w-full px-5 py-4 text-left flex items-start justify-between gap-4 hover:bg-slate-50/70 transition-colors cursor-pointer"
+                    className="w-full px-5 py-4 text-left flex items-start justify-between gap-4 hover:bg-muted/50 transition-colors cursor-pointer"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
-                        <span className="font-semibold text-slate-800">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-mono tabular-nums">
+                        <span className="font-semibold text-foreground">
                           {res.group}
                           {idx + 1}
                         </span>
@@ -914,14 +931,14 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                         {q.organizerCorrection && (
                           <>
                             <span>·</span>
-                            <span className="text-amber-700 font-sans font-medium inline-flex items-center gap-1">
+                            <span className="text-amber-600 dark:text-amber-400 font-sans font-medium inline-flex items-center gap-1">
                               <ShieldAlert className="w-3.5 h-3.5" />
                               {c.misprintTitle}
                             </span>
                           </>
                         )}
                       </div>
-                      <p className="text-sm font-medium text-slate-900 line-clamp-2">
+                      <p className="text-sm font-medium text-foreground line-clamp-2">
                         {q.prompt[lang]}
                       </p>
                     </div>
@@ -929,18 +946,18 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                     <div className="flex items-center gap-3 shrink-0 pt-0.5">
                       {statusIcon}
                       {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-slate-400" />
+                        <ChevronUp className="w-4 h-4 text-muted-foreground" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-slate-400" />
+                        <ChevronDown className="w-4 h-4 text-muted-foreground" />
                       )}
                     </div>
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 space-y-4 bg-slate-50/40 border-t border-slate-100">
+                    <div className="px-5 pb-5 pt-3 space-y-4 bg-muted/30 border-t border-border">
                       {/* Group A Option Comparison */}
                       {res.group === 'A' && q.options && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {q.options.map((opt, oIdx) => {
                             const isCorrect = oIdx === q.correctOptionIndex;
                             const isSelected = oIdx === res.selectedOptionIndex;
@@ -949,10 +966,10 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                                 key={opt.label}
                                 className={`rounded-md border px-3 py-2 text-xs sm:text-sm flex items-start gap-2 ${
                                   isCorrect
-                                    ? 'border-emerald-300 bg-emerald-50/70 text-emerald-950 font-medium'
+                                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 font-medium'
                                     : isSelected
-                                      ? 'border-rose-300 bg-rose-50/70 text-rose-950'
-                                      : 'border-slate-200 bg-white text-slate-600'
+                                      ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                                      : 'border-border bg-card text-muted-foreground'
                                 }`}
                               >
                                 <span className="font-mono font-semibold shrink-0">
@@ -960,10 +977,10 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                                 </span>
                                 <span className="flex-1">{opt.text}</span>
                                 {isCorrect && (
-                                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                 )}
                                 {!isCorrect && isSelected && (
-                                  <XCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+                                  <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
                                 )}
                               </div>
                             );
@@ -973,50 +990,50 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
 
                       {/* Organizer Misprint Guard */}
                       {q.organizerCorrection && (
-                        <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-xs sm:text-sm space-y-1.5">
-                          <div className="flex items-center gap-1.5 font-semibold text-amber-950">
-                            <ShieldAlert className="w-4 h-4 text-amber-700" />
-                            <span>
-                              {c.misprintTitle} ({q.organizerCorrection.citation})
-                            </span>
-                          </div>
-                          <p className="text-slate-700">
-                            <span className="font-medium text-rose-800">{c.printedLabel}: </span>
-                            <span className="line-through">
-                              {q.organizerCorrection.printedAnswer[lang]}
-                            </span>
-                          </p>
-                          <p className="text-slate-800">
-                            <span className="font-medium text-emerald-800">
-                              {c.verifiedTruthLabel}:{' '}
-                            </span>
-                            <span>{q.organizerCorrection.verifiedAnswer[lang]}</span>
-                          </p>
-                          <p className="text-slate-600 leading-relaxed">
-                            {q.organizerCorrection.explanation[lang]}
-                          </p>
-                        </div>
+                        <Alert className="border-amber-500/40 bg-amber-500/10">
+                          <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                          <AlertTitle className="text-amber-900 dark:text-amber-200">
+                            {c.misprintTitle} ({q.organizerCorrection.citation})
+                          </AlertTitle>
+                          <AlertDescription className="space-y-1.5 text-xs sm:text-sm">
+                            <p className="text-foreground/90">
+                              <span className="font-medium text-destructive">{c.printedLabel}: </span>
+                              <span className="line-through">
+                                {q.organizerCorrection.printedAnswer[lang]}
+                              </span>
+                            </p>
+                            <p className="text-foreground">
+                              <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                                {c.verifiedTruthLabel}:{' '}
+                              </span>
+                              <span>{q.organizerCorrection.verifiedAnswer[lang]}</span>
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed">
+                              {q.organizerCorrection.explanation[lang]}
+                            </p>
+                          </AlertDescription>
+                        </Alert>
                       )}
 
                       {/* Written Answer + AI Feedback / Self-Score Controls */}
                       {res.group !== 'A' && (
-                        <div className="space-y-3 pt-2">
-                          <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-1">
-                            <p className="text-xs font-semibold text-slate-500">{c.yourAnswer}</p>
-                            <p className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
+                        <div className="space-y-3">
+                          <div className="rounded-lg border border-border bg-card p-3.5 space-y-1">
+                            <p className="text-xs font-semibold text-muted-foreground">{c.yourAnswer}</p>
+                            <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
                               {res.writtenAnswer || c.noAnswerWritten}
                             </p>
                           </div>
 
                           {res.feedback && (
-                            <div className="rounded-lg border border-blue-200 bg-[#EFF6FF]/40 p-3.5 space-y-2.5 text-sm">
-                              <p className="text-slate-800 leading-relaxed">{res.feedback}</p>
+                            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3.5 space-y-2.5 text-sm">
+                              <p className="text-foreground leading-relaxed">{res.feedback}</p>
                               {res.strengths && res.strengths.length > 0 && (
                                 <div>
-                                  <p className="text-xs font-semibold text-emerald-800">
+                                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                                     {c.strengthsLabel}
                                   </p>
-                                  <ul className="mt-1 list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-0.5">
+                                  <ul className="mt-1 list-disc list-inside text-xs sm:text-sm text-foreground/85 space-y-0.5">
                                     {res.strengths.map((s, i) => (
                                       <li key={i}>{s}</li>
                                     ))}
@@ -1025,10 +1042,10 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                               )}
                               {res.missingPoints && res.missingPoints.length > 0 && (
                                 <div>
-                                  <p className="text-xs font-semibold text-amber-900">
+                                  <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                                     {c.missingLabel}
                                   </p>
-                                  <ul className="mt-1 list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-0.5">
+                                  <ul className="mt-1 list-disc list-inside text-xs sm:text-sm text-foreground/85 space-y-0.5">
                                     {res.missingPoints.map((m, i) => (
                                       <li key={i}>{m}</li>
                                     ))}
@@ -1038,34 +1055,32 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                             </div>
                           )}
 
-                          {/* Self-Score Rubric Controls (always available for counted written answers so learners can self-grade offline or adjust) */}
+                          {/* Self-Score Rubric Controls */}
                           {res.countedInTotal && (
-                            <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2">
+                            <div className="rounded-lg border border-border bg-card p-3.5 space-y-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-xs font-semibold text-slate-900">
+                                <p className="text-xs font-semibold text-foreground">
                                   {c.selfScoreTitle}
                                 </p>
-                                <span className="font-mono text-xs text-slate-600 tabular-nums">
+                                <span className="font-mono text-xs text-muted-foreground tabular-nums">
                                   {res.awardedMarks} / {res.maxMarks}
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-500">{c.selfScoreHint}</p>
+                              <p className="text-xs text-muted-foreground">{c.selfScoreHint}</p>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {scoreOptions.map((val) => {
                                   const active = res.awardedMarks === val;
                                   return (
-                                    <button
+                                    <Button
                                       key={val}
                                       type="button"
+                                      size="xs"
+                                      variant={active ? 'default' : 'outline'}
                                       onClick={() => handleSelfScore(res.pyqId, val)}
-                                      className={`px-2.5 py-1 text-xs font-mono font-medium rounded-md border transition-colors tabular-nums cursor-pointer ${
-                                        active
-                                          ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                                      }`}
+                                      className="font-mono tabular-nums"
                                     >
                                       {val}/{res.maxMarks}
-                                    </button>
+                                    </Button>
                                   );
                                 })}
                               </div>
@@ -1075,26 +1090,28 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                       )}
 
                       {/* Verified Model Solution & Rubric */}
-                      <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+                      <div className="rounded-lg border border-border bg-card p-4 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-slate-900">
+                          <p className="text-xs font-semibold text-foreground">
                             {c.modelSolutionLabel}
                           </p>
-                          <button
+                          <Button
                             type="button"
+                            variant="link"
+                            size="xs"
                             onClick={() => onOpenLesson(q.lessonId)}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
+                            className="px-0"
                           >
                             <BookOpen className="w-3.5 h-3.5" />
                             <span>{c.openLessonBtn}</span>
-                          </button>
+                          </Button>
                         </div>
 
-                        <p className="text-sm text-slate-800 leading-relaxed">
+                        <p className="text-sm text-foreground/90 leading-relaxed">
                           {q.modelAnswerSummary[lang]}
                         </p>
 
-                        <ol className="list-decimal list-inside space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <ol className="list-decimal list-inside space-y-1 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                           {q.workedSteps[lang].map((step, sIdx) => (
                             <li key={sIdx}>{step}</li>
                           ))}
@@ -1107,16 +1124,17 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                         )}
 
                         {q.rubricPoints.length > 0 && (
-                          <div className="pt-2 border-t border-slate-100">
-                            <ul className="space-y-1 text-xs text-slate-600">
+                          <>
+                            <Separator />
+                            <ul className="space-y-1 text-xs text-muted-foreground">
                               {q.rubricPoints.map((pt, rIdx) => (
                                 <li key={rIdx} className="flex items-start gap-2">
-                                  <span className="font-mono text-[#1D4ED8] shrink-0">•</span>
+                                  <span className="font-mono text-primary shrink-0">•</span>
                                   <span>{pt}</span>
                                 </li>
                               ))}
                             </ul>
-                          </div>
+                          </>
                         )}
                       </div>
                     </div>
@@ -1125,7 +1143,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
               );
             })}
           </div>
-        </section>
+        </Card>
       </div>
     );
   }
@@ -1179,64 +1197,51 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
     return (
       <div className="space-y-5">
         {/* Group Quick-Switch Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
-          <div className="flex flex-wrap items-center gap-1.5" role="tablist">
-            {(
-              [
-                { g: 'A' as PyqGroup, label: c.groupA, idx: groupStartIdx.A },
-                { g: 'B' as PyqGroup, label: c.groupB, idx: groupStartIdx.B },
-                { g: 'C' as PyqGroup, label: c.groupC, idx: groupStartIdx.C },
-              ]
-            ).map((tab) => {
-              const active = currentItem?.group === tab.g;
-              return (
-                <button
-                  key={tab.g}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveIndex(tab.idx)}
-                  className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#0F172A] text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+        <Card size="sm">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <Tabs
+              value={currentItem?.group ?? 'A'}
+              onValueChange={(val) => {
+                const g = val as PyqGroup;
+                setActiveIndex(groupStartIdx[g]);
+              }}
+            >
+              <TabsList>
+                <TabsTrigger value="A">{c.groupA}</TabsTrigger>
+                <TabsTrigger value="B">{c.groupB}</TabsTrigger>
+                <TabsTrigger value="C">{c.groupC}</TabsTrigger>
+              </TabsList>
+            </Tabs>
 
-          <p className="text-xs text-slate-500">
-            {currentItem?.group === 'A'
-              ? c.groupARule
-              : currentItem?.group === 'B'
-                ? c.groupBRule(config.groupBChoose, config.groupBOffered)
-                : c.groupCRule(config.groupCChoose, config.groupCOffered)}
-          </p>
-        </div>
+            <p className="text-xs text-muted-foreground">
+              {currentItem?.group === 'A'
+                ? c.groupARule
+                : currentItem?.group === 'B'
+                  ? c.groupBRule(config.groupBChoose, config.groupBOffered)
+                  : c.groupCRule(config.groupCChoose, config.groupCOffered)}
+            </p>
+          </CardContent>
+        </Card>
 
         {/* Two-Zone Exam Hall */}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-5 items-start">
           {/* Left: Question Stage */}
-          <article className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
-            {currentQ && currentItem && (
-              <>
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-500 tabular-nums">
-                      <span className="font-semibold text-[#1D4ED8]">
+          <Card>
+            <CardContent className="space-y-5">
+              {currentQ && currentItem && (
+                <>
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground tabular-nums">
+                      <Badge variant="secondary" className="font-mono text-primary">
                         {c.questionOf(safeIdx + 1, orderedItems.length)}
-                      </span>
-                      <span>·</span>
+                      </Badge>
                       <span>
                         Group {currentItem.group} #{currentItem.indexInGroup}
                       </span>
                       <span>·</span>
                       <span>{c.unitLabel(currentQ.unit)}</span>
                       <span>·</span>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-foreground">
                         {c.marksLabel(currentQ.marks)}
                       </span>
                       {currentQ.years.length > 0 && (
@@ -1246,332 +1251,360 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                         </>
                       )}
                     </div>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    {isGroupBC && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateActiveMock(
-                            toggleMockSelectedQuestion(exam, currentItem.group as 'B' | 'C', currentQ.id)
-                          )
-                        }
-                        disabled={capReachedForOthers}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                          isSelectedForGrading
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        <FileCheck2 className="w-3.5 h-3.5" />
-                        <span>
-                          {isSelectedForGrading
-                            ? c.includedLabel
-                            : c.includeInSubmit(currentSelectedList.length, currentGroupCap)}
-                        </span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => onUpdateActiveMock(toggleMockFlag(exam, currentQ.id))}
-                      aria-pressed={isFlagged}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
-                        isFlagged
-                          ? 'border-amber-300 bg-amber-50 text-amber-900'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Flag className="w-3.5 h-3.5" />
-                      <span>{isFlagged ? c.markedReview : c.markReview}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {capReachedForOthers && (
-                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
-                    {c.capReachedNote(currentGroupCap)}
-                  </p>
-                )}
-
-                {/* Question Prompt */}
-                <div className="space-y-3">
-                  <h2 className="text-base sm:text-lg font-medium text-slate-900 leading-relaxed whitespace-pre-line">
-                    {currentQ.prompt[lang]}
-                  </h2>
-                  {currentQ.codeSnippet && <CodeBlock code={currentQ.codeSnippet} />}
-                </div>
-
-                {/* Group A MCQ Options */}
-                {currentItem.group === 'A' && currentQ.options && (
-                  <div className="space-y-2.5" role="radiogroup" aria-label="Answer choices">
-                    {currentQ.options.map((opt, oIdx) => {
-                      const checked = exam.mcqAnswers[currentQ.id] === oIdx;
-                      return (
-                        <label
-                          key={opt.label}
-                          className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors cursor-pointer ${
-                            checked
-                              ? 'border-[#1D4ED8] bg-[#EFF6FF]/60 text-slate-900 font-medium'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={`mock-mcq-${currentQ.id}`}
-                            checked={checked}
-                            onChange={() =>
-                              onUpdateActiveMock(setMockMcqAnswer(exam, currentQ.id, oIdx))
-                            }
-                            className="mt-1 accent-[#1D4ED8]"
-                          />
-                          <span className="font-mono font-semibold text-slate-600 shrink-0">
-                            ({opt.label})
-                          </span>
-                          <span className="leading-relaxed">{opt.text}</span>
-                        </label>
-                      );
-                    })}
-
-                    {exam.mcqAnswers[currentQ.id] !== undefined && (
-                      <div className="pt-1">
-                        <button
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isGroupBC && (
+                        <Button
                           type="button"
-                          onClick={() => {
-                            const nextMcq = { ...exam.mcqAnswers };
-                            delete nextMcq[currentQ.id];
-                            onUpdateActiveMock({ ...exam, mcqAnswers: nextMcq });
-                          }}
-                          className="text-xs font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                          size="xs"
+                          variant={isSelectedForGrading ? 'secondary' : 'outline'}
+                          onClick={() =>
+                            onUpdateActiveMock(
+                              toggleMockSelectedQuestion(exam, currentItem.group as 'B' | 'C', currentQ.id)
+                            )
+                          }
+                          disabled={capReachedForOthers}
+                          className={
+                            isSelectedForGrading
+                              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : ''
+                          }
                         >
-                          {c.clearMcq}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
+                          <FileCheck2 className="w-3.5 h-3.5" />
+                          <span>
+                            {isSelectedForGrading
+                              ? c.includedLabel
+                              : c.includeInSubmit(currentSelectedList.length, currentGroupCap)}
+                          </span>
+                        </Button>
+                      )}
 
-                {/* Group B / C Subjective Answer Sheet */}
-                {isGroupBC && (
-                  <div className="space-y-2">
-                    <textarea
-                      value={exam.writtenAnswers[currentQ.id] ?? ''}
-                      onChange={(e) =>
-                        onUpdateActiveMock(
-                          updateMockWrittenAnswer(
-                            exam,
-                            currentItem.group as 'B' | 'C',
-                            currentQ.id,
-                            e.target.value
-                          )
-                        )
-                      }
-                      rows={currentItem.group === 'C' ? 11 : 7}
-                      maxLength={3000}
-                      placeholder={c.writtenPlaceholder}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 font-sans leading-relaxed focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15"
-                    />
-                    <div className="flex items-center justify-between text-xs text-slate-500 font-mono tabular-nums">
-                      <span>
-                        {isSelectedForGrading ? c.includedLabel : ''}
-                      </span>
-                      <span>{(exam.writtenAnswers[currentQ.id] ?? '').length} / 3000</span>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant={isFlagged ? 'secondary' : 'outline'}
+                        onClick={() => onUpdateActiveMock(toggleMockFlag(exam, currentQ.id))}
+                        aria-pressed={isFlagged}
+                        className={
+                          isFlagged
+                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : ''
+                        }
+                      >
+                        <Flag className="w-3.5 h-3.5" />
+                        <span>{isFlagged ? c.markedReview : c.markReview}</span>
+                      </Button>
                     </div>
                   </div>
-                )}
 
-                {/* Prev / Next Footer */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
-                    disabled={safeIdx === 0}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                    <span>{c.prevBtn}</span>
-                  </button>
+                  {capReachedForOthers && (
+                    <Alert className="border-amber-500/40 bg-amber-500/10 py-2.5">
+                      <AlertDescription className="text-xs text-amber-900 dark:text-amber-200">
+                        {c.capReachedNote(currentGroupCap)}
+                      </AlertDescription>
+                    </Alert>
+                  )}
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveIndex((i) => Math.min(orderedItems.length - 1, i + 1))
-                    }
-                    disabled={safeIdx === orderedItems.length - 1}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
-                  >
-                    <span>{c.nextBtn}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </>
-            )}
-          </article>
+                  {/* Question Prompt */}
+                  <div className="space-y-3">
+                    <h2 className="text-base sm:text-lg font-medium text-foreground leading-relaxed whitespace-pre-line">
+                      {currentQ.prompt[lang]}
+                    </h2>
+                    {currentQ.codeSnippet && <CodeBlock code={currentQ.codeSnippet} />}
+                  </div>
+
+                  {/* Group A MCQ Options */}
+                  {currentItem.group === 'A' && currentQ.options && (
+                    <div className="space-y-2.5">
+                      <RadioGroup
+                        value={
+                          exam.mcqAnswers[currentQ.id] !== undefined
+                            ? String(exam.mcqAnswers[currentQ.id])
+                            : ''
+                        }
+                        onValueChange={(val) =>
+                          onUpdateActiveMock(setMockMcqAnswer(exam, currentQ.id, Number(val)))
+                        }
+                        aria-label="Answer choices"
+                        className="space-y-2.5"
+                      >
+                        {currentQ.options.map((opt, oIdx) => {
+                          const checked = exam.mcqAnswers[currentQ.id] === oIdx;
+                          const optId = `mock-mcq-${currentQ.id}-${oIdx}`;
+                          return (
+                            <Label
+                              key={opt.label}
+                              htmlFor={optId}
+                              className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors cursor-pointer font-normal ${
+                                checked
+                                  ? 'border-primary bg-primary/10 text-foreground font-medium'
+                                  : 'border-border bg-card text-foreground/90 hover:bg-muted/50'
+                              }`}
+                            >
+                              <RadioGroupItem id={optId} value={String(oIdx)} className="mt-0.5 shrink-0" />
+                              <span className="font-mono font-semibold text-muted-foreground shrink-0">
+                                ({opt.label})
+                              </span>
+                              <span className="leading-relaxed">{opt.text}</span>
+                            </Label>
+                          );
+                        })}
+                      </RadioGroup>
+
+                      {exam.mcqAnswers[currentQ.id] !== undefined && (
+                        <div className="pt-1">
+                          <Button
+                            type="button"
+                            variant="link"
+                            size="xs"
+                            onClick={() => {
+                              const nextMcq = { ...exam.mcqAnswers };
+                              delete nextMcq[currentQ.id];
+                              onUpdateActiveMock({ ...exam, mcqAnswers: nextMcq });
+                            }}
+                            className="px-0 text-muted-foreground"
+                          >
+                            {c.clearMcq}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Group B / C Subjective Answer Sheet */}
+                  {isGroupBC && (
+                    <div className="space-y-2">
+                      <Textarea
+                        value={exam.writtenAnswers[currentQ.id] ?? ''}
+                        onChange={(e) =>
+                          onUpdateActiveMock(
+                            updateMockWrittenAnswer(
+                              exam,
+                              currentItem.group as 'B' | 'C',
+                              currentQ.id,
+                              e.target.value
+                            )
+                          )
+                        }
+                        rows={currentItem.group === 'C' ? 11 : 7}
+                        maxLength={3000}
+                        placeholder={c.writtenPlaceholder}
+                        className="leading-relaxed"
+                      />
+                      <div className="flex items-center justify-between text-xs text-muted-foreground font-mono tabular-nums">
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          {isSelectedForGrading ? c.includedLabel : ''}
+                        </span>
+                        <span>{(exam.writtenAnswers[currentQ.id] ?? '').length} / 3000</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Prev / Next Footer */}
+                  <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+                      disabled={safeIdx === 0}
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                      <span>{c.prevBtn}</span>
+                    </Button>
+
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() =>
+                        setActiveIndex((i) => Math.min(orderedItems.length - 1, i + 1))
+                      }
+                      disabled={safeIdx === orderedItems.length - 1}
+                    >
+                      <span>{c.nextBtn}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Right: Sticky Exam Control Deck */}
           <aside className="space-y-4 lg:sticky lg:top-20">
             {/* Timer Card */}
-            <div
-              className={`rounded-lg border p-4 space-y-3 ${
-                isLowTime
-                  ? 'border-amber-300 bg-amber-50/70'
-                  : 'border-slate-200 bg-white'
-              }`}
+            <Card
+              size="sm"
+              className={
+                isLowTime ? 'border-amber-500/45 bg-amber-500/10' : ''
+              }
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <Clock className={`w-4 h-4 ${isLowTime ? 'text-amber-700' : 'text-[#1D4ED8]'}`} />
-                  <span>{exam.isPaused ? c.pausedLabel : c.timeRemaining}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onUpdateActiveMock({ ...exam, isPaused: !exam.isPaused })
-                  }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Clock className={`w-4 h-4 ${isLowTime ? 'text-amber-600 dark:text-amber-400' : 'text-primary'}`} />
+                    <span>{exam.isPaused ? c.pausedLabel : c.timeRemaining}</span>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    onClick={() =>
+                      onUpdateActiveMock({ ...exam, isPaused: !exam.isPaused })
+                    }
+                  >
+                    {exam.isPaused ? (
+                      <>
+                        <Play className="w-3.5 h-3.5" />
+                        <span>{c.resumeTimerBtn}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Pause className="w-3.5 h-3.5" />
+                        <span>{c.pauseBtn}</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <p
+                  className={`font-mono text-3xl font-semibold tracking-tight tabular-nums ${
+                    isLowTime ? 'text-amber-900 dark:text-amber-200' : 'text-foreground'
+                  }`}
                 >
-                  {exam.isPaused ? (
-                    <>
-                      <Play className="w-3.5 h-3.5" />
-                      <span>{c.resumeTimerBtn}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="w-3.5 h-3.5" />
-                      <span>{c.pauseBtn}</span>
-                    </>
-                  )}
-                </button>
-              </div>
+                  {formatCountdown(exam.remainingSeconds)}
+                </p>
 
-              <p
-                className={`font-mono text-3xl font-semibold tracking-tight tabular-nums ${
-                  isLowTime ? 'text-amber-900' : 'text-slate-900'
-                }`}
-              >
-                {formatCountdown(exam.remainingSeconds)}
-              </p>
+                {isLowTime && (
+                  <p className="text-xs text-amber-900 dark:text-amber-200 leading-snug">
+                    {c.lowTimeWarn}
+                  </p>
+                )}
 
-              {isLowTime && (
-                <p className="text-xs text-amber-900 leading-snug">{c.lowTimeWarn}</p>
-              )}
+                <Separator />
 
-              {/* Compact Section Progress */}
-              <div className="pt-3 border-t border-slate-200/80 space-y-1.5 text-xs">
-                <div className="flex items-center justify-between tabular-nums">
-                  <span className="text-slate-600">{c.progressA}</span>
-                  <span className="font-mono font-semibold text-slate-900">
-                    {answeredGroupACount} / {config.groupACount}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between tabular-nums">
-                  <span className="text-slate-600">{c.progressB}</span>
-                  <span className="font-mono font-semibold text-slate-900">
-                    {submittedBIds.length} / {config.groupBChoose}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between tabular-nums">
-                  <span className="text-slate-600">{c.progressC}</span>
-                  <span className="font-mono font-semibold text-slate-900">
-                    {submittedCIds.length} / {config.groupCChoose}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Question Palette */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3.5">
-              <p className="text-xs font-semibold text-slate-900">{c.paletteTitle}</p>
-
-              {(
-                [
-                  { label: c.groupA, ids: exam.groupAIds, group: 'A' as PyqGroup, offset: 0 },
-                  {
-                    label: c.groupB,
-                    ids: exam.groupBIds,
-                    group: 'B' as PyqGroup,
-                    offset: exam.groupAIds.length,
-                  },
-                  {
-                    label: c.groupC,
-                    ids: exam.groupCIds,
-                    group: 'C' as PyqGroup,
-                    offset: exam.groupAIds.length + exam.groupBIds.length,
-                  },
-                ]
-              ).map((sec) => (
-                <div key={sec.group} className="space-y-1.5">
-                  <p className="text-[11px] font-medium text-slate-500">{sec.label}</p>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {sec.ids.map((id, i) => {
-                      const globalIdx = sec.offset + i;
-                      const isCurrent = globalIdx === safeIdx;
-                      const answered = isItemAnswered(id, sec.group);
-                      const flagged = exam.flaggedIds.includes(id);
-
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => setActiveIndex(globalIdx)}
-                          aria-label={`Group ${sec.group} Question ${i + 1}${answered ? ' answered' : ''}${flagged ? ' marked' : ''}`}
-                          className={`relative h-8 rounded-md border font-mono text-xs font-medium tabular-nums transition-colors cursor-pointer ${
-                            isCurrent
-                              ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                              : flagged
-                                ? 'border-amber-300 bg-amber-50 text-amber-900'
-                                : answered
-                                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          {i + 1}
-                          {flagged && !isCurrent && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-600"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
+                {/* Compact Section Progress */}
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between tabular-nums">
+                    <span className="text-muted-foreground">{c.progressA}</span>
+                    <span className="font-mono font-semibold text-foreground">
+                      {answeredGroupACount} / {config.groupACount}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between tabular-nums">
+                    <span className="text-muted-foreground">{c.progressB}</span>
+                    <span className="font-mono font-semibold text-foreground">
+                      {submittedBIds.length} / {config.groupBChoose}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between tabular-nums">
+                    <span className="text-muted-foreground">{c.progressC}</span>
+                    <span className="font-mono font-semibold text-foreground">
+                      {submittedCIds.length} / {config.groupCChoose}
+                    </span>
                   </div>
                 </div>
-              ))}
+              </CardContent>
+            </Card>
 
-              {/* Dual-coded legend */}
-              <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-emerald-100 border border-emerald-400" />
-                  {c.legendAnswered}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-amber-100 border border-amber-400" />
-                  {c.legendMarked}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-100 border border-slate-300" />
-                  {c.legendUnseen}
-                </span>
-              </div>
-            </div>
+            {/* Question Palette */}
+            <Card size="sm">
+              <CardContent className="space-y-3.5">
+                <p className="text-xs font-semibold text-foreground">{c.paletteTitle}</p>
 
-            {/* Submit / Confirm Panel */}
-            {!confirmSubmitOpen ? (
-              <button
-                type="button"
-                onClick={() => setConfirmSubmitOpen(true)}
-                disabled={isSubmitting}
-                className="w-full py-2.5 px-4 rounded-lg bg-[#0F172A] text-white text-sm font-medium hover:bg-slate-800 transition-colors disabled:opacity-60 cursor-pointer"
-              >
-                {isSubmitting ? c.submittingLabel : c.submitPaperBtn}
-              </button>
-            ) : (
-              <div className="rounded-lg border border-slate-300 bg-white p-4 space-y-3">
-                <p className="text-sm font-semibold text-slate-900">{c.confirmTitle}</p>
-                <p className="text-xs text-slate-600 leading-relaxed">{c.confirmBody}</p>
-                <div className="text-xs font-mono text-slate-700 space-y-0.5 tabular-nums">
+                {(
+                  [
+                    { label: c.groupA, ids: exam.groupAIds, group: 'A' as PyqGroup, offset: 0 },
+                    {
+                      label: c.groupB,
+                      ids: exam.groupBIds,
+                      group: 'B' as PyqGroup,
+                      offset: exam.groupAIds.length,
+                    },
+                    {
+                      label: c.groupC,
+                      ids: exam.groupCIds,
+                      group: 'C' as PyqGroup,
+                      offset: exam.groupAIds.length + exam.groupBIds.length,
+                    },
+                  ]
+                ).map((sec) => (
+                  <div key={sec.group} className="space-y-1.5">
+                    <p className="text-[11px] font-medium text-muted-foreground">{sec.label}</p>
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {sec.ids.map((id, i) => {
+                        const globalIdx = sec.offset + i;
+                        const isCurrent = globalIdx === safeIdx;
+                        const answered = isItemAnswered(id, sec.group);
+                        const flagged = exam.flaggedIds.includes(id);
+
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setActiveIndex(globalIdx)}
+                            aria-label={`Group ${sec.group} Question ${i + 1}${answered ? ' answered' : ''}${flagged ? ' marked' : ''}`}
+                            className={`relative h-8 rounded-md border font-mono text-xs font-medium tabular-nums transition-colors cursor-pointer ${
+                              isCurrent
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : flagged
+                                  ? 'border-amber-500/45 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                                  : answered
+                                    ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                                    : 'border-border bg-muted/40 text-muted-foreground hover:bg-muted'
+                            }`}
+                          >
+                            {i + 1}
+                            {flagged && !isCurrent && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+                <Separator />
+
+                {/* Dual-coded legend */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500/20 border border-emerald-500/50" />
+                    {c.legendAnswered}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-xs bg-amber-500/20 border border-amber-500/50" />
+                    {c.legendMarked}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-xs bg-muted border border-border" />
+                    {c.legendUnseen}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Submit Button + Confirm Dialog */}
+            <Button
+              type="button"
+              onClick={() => setConfirmSubmitOpen(true)}
+              disabled={isSubmitting}
+              className="w-full"
+            >
+              {isSubmitting ? c.submittingLabel : c.submitPaperBtn}
+            </Button>
+
+            <Dialog open={confirmSubmitOpen} onOpenChange={setConfirmSubmitOpen}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>{c.confirmTitle}</DialogTitle>
+                  <DialogDescription>{c.confirmBody}</DialogDescription>
+                </DialogHeader>
+                <div className="rounded-md border border-border bg-muted/40 p-3 text-xs font-mono text-foreground space-y-1 tabular-nums">
                   <p>
                     {c.progressA}: {answeredGroupACount}/{config.groupACount}
                   </p>
@@ -1582,26 +1615,25 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                     {c.progressC}: {submittedCIds.length}/{config.groupCChoose}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 pt-1">
-                  <button
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setConfirmSubmitOpen(false)}
+                    disabled={isSubmitting}
+                  >
+                    {c.returnExamBtn}
+                  </Button>
+                  <Button
                     type="button"
                     onClick={() => void handleSubmitPaper()}
                     disabled={isSubmitting}
-                    className="flex-1 py-2 px-3 rounded-md bg-[#1D4ED8] text-white text-xs font-medium hover:bg-blue-800 cursor-pointer disabled:opacity-60"
                   >
                     {isSubmitting ? c.submittingLabel : c.confirmSubmitBtn}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmSubmitOpen(false)}
-                    disabled={isSubmitting}
-                    className="py-2 px-3 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50 cursor-pointer"
-                  >
-                    {c.returnExamBtn}
-                  </button>
-                </div>
-              </div>
-            )}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </aside>
         </div>
       </div>
@@ -1617,236 +1649,251 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
     <div className="space-y-6">
       {/* Resume Saved Paper Banner */}
       {exam && (
-        <section className="rounded-lg border border-blue-200 bg-[#EFF6FF]/60 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#1D4ED8]">
-              <Clock className="w-4 h-4" />
-              <span>{c.resumeBannerTitle}</span>
+        <Card className="border-primary/35 bg-primary/5" size="sm">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-medium text-primary">
+                <Clock className="w-4 h-4" />
+                <span>{c.resumeBannerTitle}</span>
+              </div>
+              <p className="text-base font-semibold text-foreground">
+                {exam.preset === 'full_70' ? c.fullTitle : c.sprintTitle}
+              </p>
+              <p className="text-xs font-mono text-muted-foreground tabular-nums">
+                {c.timeRemaining}: {formatCountdown(exam.remainingSeconds)} ·{' '}
+                {c.progressA}: {Object.keys(exam.mcqAnswers).length}/
+                {MOCK_PRESET_CONFIG[exam.preset].groupACount}
+              </p>
             </div>
-            <p className="text-base font-semibold text-slate-900">
-              {exam.preset === 'full_70' ? c.fullTitle : c.sprintTitle}
-            </p>
-            <p className="text-xs font-mono text-slate-600 tabular-nums">
-              {c.timeRemaining}: {formatCountdown(exam.remainingSeconds)} ·{' '}
-              {c.progressA}: {Object.keys(exam.mcqAnswers).length}/
-              {MOCK_PRESET_CONFIG[exam.preset].groupACount}
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleResumeSavedExam}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-[#1D4ED8] text-white hover:bg-blue-800 whitespace-nowrap cursor-pointer"
-            >
-              <Play className="w-4 h-4" />
-              <span>{c.resumeBtn}</span>
-            </button>
-
-            {!confirmDiscardOpen ? (
-              <button
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
                 type="button"
+                onClick={handleResumeSavedExam}
+                className="whitespace-nowrap"
+              >
+                <Play className="w-4 h-4" />
+                <span>{c.resumeBtn}</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setConfirmDiscardOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+                className="whitespace-nowrap"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>{c.discardBtn}</span>
-              </button>
-            ) : (
-              <div className="inline-flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onUpdateActiveMock(null);
-                    setConfirmDiscardOpen(false);
-                  }}
-                  className="px-3 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-700 whitespace-nowrap cursor-pointer"
-                >
-                  {c.confirmDiscard}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDiscardOpen(false)}
-                  className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
-                >
-                  {c.cancel}
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
+              </Button>
+
+              <Dialog open={confirmDiscardOpen} onOpenChange={setConfirmDiscardOpen}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>{c.discardBtn}</DialogTitle>
+                    <DialogDescription>{c.resumeBannerTitle}</DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setConfirmDiscardOpen(false)}
+                    >
+                      {c.cancel}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      onClick={() => {
+                        onUpdateActiveMock(null);
+                        setConfirmDiscardOpen(false);
+                      }}
+                    >
+                      {c.confirmDiscard}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Setup Card */}
-      <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-6">
-        <div className="space-y-1.5 max-w-3xl">
-          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold tracking-tight">
             {c.lobbyTitle}
-          </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">{c.lobbySubtitle}</p>
-        </div>
+          </CardTitle>
+          <CardDescription className="text-sm leading-relaxed max-w-3xl">
+            {c.lobbySubtitle}
+          </CardDescription>
+        </CardHeader>
 
-        {/* Preset Picker */}
-        <div className="space-y-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            {c.presetHeading}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {(
-              [
-                {
-                  id: 'full_70' as MockExamPreset,
-                  title: c.fullTitle,
-                  meta: c.fullMeta,
-                  breakdown: c.fullBreakdown,
-                },
-                {
-                  id: 'sprint_35' as MockExamPreset,
-                  title: c.sprintTitle,
-                  meta: c.sprintMeta,
-                  breakdown: c.sprintBreakdown,
-                },
-              ]
-            ).map((opt) => {
-              const active = selectedPreset === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setSelectedPreset(opt.id)}
-                  aria-pressed={active}
-                  className={`text-left rounded-lg border p-4 transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[#1D4ED8] bg-[#EFF6FF]/50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-base font-semibold text-slate-900">{opt.title}</span>
-                    <span className="font-mono text-xs text-[#1D4ED8] tabular-nums">
-                      {opt.meta}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-xs text-slate-600 leading-relaxed">{opt.breakdown}</p>
-                </button>
-              );
-            })}
+        <CardContent className="space-y-6">
+          {/* Preset Picker */}
+          <div className="space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {c.presetHeading}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {(
+                [
+                  {
+                    id: 'full_70' as MockExamPreset,
+                    title: c.fullTitle,
+                    meta: c.fullMeta,
+                    breakdown: c.fullBreakdown,
+                  },
+                  {
+                    id: 'sprint_35' as MockExamPreset,
+                    title: c.sprintTitle,
+                    meta: c.sprintMeta,
+                    breakdown: c.sprintBreakdown,
+                  },
+                ]
+              ).map((opt) => {
+                const active = selectedPreset === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSelectedPreset(opt.id)}
+                    aria-pressed={active}
+                    className={`text-left rounded-lg border p-4 transition-colors cursor-pointer ${
+                      active
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border bg-card hover:bg-muted/50'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-base font-semibold text-foreground">{opt.title}</span>
+                      <span className="font-mono text-xs text-primary tabular-nums">
+                        {opt.meta}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                      {opt.breakdown}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        {/* Paper Mix Picker */}
-        <div className="space-y-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            {c.mixHeading}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {(
-              [
-                {
-                  id: 'balanced' as MockPaperMix,
-                  title: c.mixBalanced,
-                  desc: c.mixBalancedDesc,
-                },
-                {
-                  id: 'high_yield' as MockPaperMix,
-                  title: c.mixHighYield,
-                  desc: c.mixHighYieldDesc,
-                },
-              ]
-            ).map((opt) => {
-              const active = selectedMix === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setSelectedMix(opt.id)}
-                  aria-pressed={active}
-                  className={`text-left rounded-lg border p-4 transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[#0F172A] bg-slate-50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
-                  }`}
-                >
-                  <p className="text-sm font-semibold text-slate-900">{opt.title}</p>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">{opt.desc}</p>
-                </button>
-              );
-            })}
+          {/* Paper Mix Picker */}
+          <div className="space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {c.mixHeading}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {(
+                [
+                  {
+                    id: 'balanced' as MockPaperMix,
+                    title: c.mixBalanced,
+                    desc: c.mixBalancedDesc,
+                  },
+                  {
+                    id: 'high_yield' as MockPaperMix,
+                    title: c.mixHighYield,
+                    desc: c.mixHighYieldDesc,
+                  },
+                ]
+              ).map((opt) => {
+                const active = selectedMix === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSelectedMix(opt.id)}
+                    aria-pressed={active}
+                    className={`text-left rounded-lg border p-4 transition-colors cursor-pointer ${
+                      active
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border bg-card hover:bg-muted/50'
+                    }`}
+                  >
+                    <p className="text-sm font-semibold text-foreground">{opt.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{opt.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        <div className="pt-2">
-          <button
-            type="button"
-            onClick={handleStartNewExam}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0F172A] text-white text-sm font-medium hover:bg-slate-800 transition-colors cursor-pointer"
-          >
-            <Clock className="w-4 h-4" />
-            <span>{c.startBtn}</span>
-          </button>
-        </div>
-      </section>
+          <div className="pt-2">
+            <Button
+              type="button"
+              size="lg"
+              onClick={handleStartNewExam}
+            >
+              <Clock className="w-4 h-4" />
+              <span>{c.startBtn}</span>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Past Mock Exam History */}
-      <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center gap-2">
-          <History className="w-4 h-4 text-slate-500" />
-          <h3 className="text-base font-semibold text-slate-900">{c.historyTitle}</h3>
+      <Card className="py-0 gap-0 overflow-hidden">
+        <div className="px-5 py-4 border-b border-border flex items-center gap-2">
+          <History className="w-4 h-4 text-muted-foreground" />
+          <h3 className="text-base font-semibold text-foreground">{c.historyTitle}</h3>
         </div>
 
         {history.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-slate-500">{c.historyEmpty}</p>
+          <p className="px-5 py-6 text-sm text-muted-foreground">{c.historyEmpty}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
-                  <th className="py-2.5 px-4">{c.colDate}</th>
-                  <th className="py-2.5 px-4">{c.colPaper}</th>
-                  <th className="py-2.5 px-4">{c.colScore}</th>
-                  <th className="py-2.5 px-4">{c.colGrade}</th>
-                  <th className="py-2.5 px-4">{c.colTime}</th>
-                  <th className="py-2.5 px-4 text-right" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {history.map((rep) => (
-                  <tr key={rep.id} className="hover:bg-slate-50/60">
-                    <td className="py-3 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
-                      {new Date(rep.completedAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-3 px-4 text-slate-800 font-medium whitespace-nowrap">
-                      {rep.preset === 'full_70' ? '70M Full' : '35M Sprint'}
-                    </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                      {rep.totalScore}/{rep.maxMarks} ({rep.percentage}%)
-                    </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-[#1D4ED8] tabular-nums whitespace-nowrap">
-                      {rep.grade} · GP {rep.gradePoint}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
-                      {formatCountdown(rep.durationUsedSeconds)}
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveReport(rep);
-                          setExpandedResultIds({});
-                          window.scrollTo({ top: 0, behavior: 'auto' });
-                        }}
-                        className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
-                      >
-                        {c.viewReport}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                <TableHead className="px-4">{c.colDate}</TableHead>
+                <TableHead className="px-4">{c.colPaper}</TableHead>
+                <TableHead className="px-4">{c.colScore}</TableHead>
+                <TableHead className="px-4">{c.colGrade}</TableHead>
+                <TableHead className="px-4">{c.colTime}</TableHead>
+                <TableHead className="px-4 text-right" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {history.map((rep) => (
+                <TableRow key={rep.id}>
+                  <TableCell className="py-3 px-4 font-mono text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {new Date(rep.completedAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="py-3 px-4 text-foreground font-medium whitespace-nowrap">
+                    {rep.preset === 'full_70' ? '70M Full' : '35M Sprint'}
+                  </TableCell>
+                  <TableCell className="py-3 px-4 font-mono font-semibold text-foreground tabular-nums whitespace-nowrap">
+                    {rep.totalScore}/{rep.maxMarks} ({rep.percentage}%)
+                  </TableCell>
+                  <TableCell className="py-3 px-4 font-mono font-semibold text-primary tabular-nums whitespace-nowrap">
+                    {rep.grade} · GP {rep.gradePoint}
+                  </TableCell>
+                  <TableCell className="py-3 px-4 font-mono text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                    {formatCountdown(rep.durationUsedSeconds)}
+                  </TableCell>
+                  <TableCell className="py-3 px-4 text-right whitespace-nowrap">
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="xs"
+                      onClick={() => {
+                        setActiveReport(rep);
+                        setExpandedResultIds({});
+                        window.scrollTo({ top: 0, behavior: 'auto' });
+                      }}
+                    >
+                      {c.viewReport}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
-      </section>
+      </Card>
     </div>
   );
 };

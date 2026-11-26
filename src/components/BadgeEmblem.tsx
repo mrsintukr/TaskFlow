@@ -18,12 +18,12 @@ export const BadgeEmblem: React.FC<BadgeEmblemProps> = ({
   const svgSize = size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
 
   const palette = !unlocked
-    ? 'bg-slate-100 border-slate-200 text-slate-400'
+    ? 'bg-muted border-border text-muted-foreground'
     : tier === 'mastery'
-      ? 'bg-amber-50 border-amber-200 text-amber-700'
+      ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
       : tier === 'milestone'
-        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-        : 'bg-[#EFF6FF] border-blue-200 text-[#1D4ED8]';
+        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+        : 'bg-primary/10 border-primary/25 text-primary';
 
   const renderGlyph = () => {
     switch (icon) {

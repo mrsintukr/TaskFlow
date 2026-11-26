@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Upload,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { getAllReviewQuestions, getLessonById } from '../content/curriculum';
 import { getLocalizedLesson } from '../content/localizedContent';
 import { computeLearningMetrics, getDueReviewQuestions } from '../lib/engine';
@@ -20,6 +21,22 @@ import {
 } from '../lib/progressBackup';
 import { useLanguage } from '../context/LanguageContext';
 import { AppLanguage, LearnerState, ReviewQuestion } from '../types/curriculum';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CodeBlock } from './CodeBlock';
 
 interface BackupUiCopy {
@@ -126,10 +143,6 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
     Record<string, { isCorrect: boolean; explanation: string }>
   >({});
   const [confirmReset, setConfirmReset] = useState(false);
-  const [backupNotice, setBackupNotice] = useState<{
-    tone: 'success' | 'error';
-    message: string;
-  } | null>(null);
   const [pendingImport, setPendingImport] = useState<{
     state: LearnerState;
     summary: BackupSummary;
@@ -149,15 +162,14 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
     anchor.remove();
     URL.revokeObjectURL(url);
     setPendingImport(null);
-    setBackupNotice({
-      tone: 'success',
-      message: backupCopy.exportSuccess(
+    toast.success(
+      backupCopy.exportSuccess(
         filename,
         summary.completedLessons,
         summary.masteredCTopics,
         summary.mockExamsCount
-      ),
-    });
+      )
+    );
   };
 
   const handleFileSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -165,10 +177,9 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
     event.target.value = '';
     if (!file) return;
 
-    setBackupNotice(null);
     if (file.size > MAX_BACKUP_BYTES) {
       setPendingImport(null);
-      setBackupNotice({ tone: 'error', message: backupCopy.errSize });
+      toast.error(backupCopy.errSize);
       return;
     }
 
@@ -183,14 +194,14 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
             : parsed.reason === 'invalid_json'
               ? backupCopy.errJson
               : backupCopy.errSchema;
-        setBackupNotice({ tone: 'error', message: msg });
+        toast.error(msg);
         return;
       }
       setConfirmReset(false);
       setPendingImport({ state: parsed.state, summary: parsed.summary });
     } catch {
       setPendingImport(null);
-      setBackupNotice({ tone: 'error', message: backupCopy.errJson });
+      toast.error(backupCopy.errJson);
     }
   };
 
@@ -200,7 +211,7 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
     setCheckedMap({});
     setSelectedAnswers({});
     setPendingImport(null);
-    setBackupNotice({ tone: 'success', message: backupCopy.importSuccess });
+    toast.success(backupCopy.importSuccess);
   };
 
   const visibleQuestions = useMemo(() => {
@@ -222,112 +233,100 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <header className="space-y-2 max-w-2xl">
-        <p className="text-xs font-medium text-slate-500">
-          {t.review.eyebrow}
-        </p>
-        <h1 className="text-3xl font-semibold text-slate-900 tracking-tight">
+        <Badge variant="secondary">{t.review.eyebrow}</Badge>
+        <h1 className="text-3xl font-semibold text-foreground tracking-tight">
           {t.review.title}
         </h1>
-        <p className="text-[15.5px] leading-relaxed text-slate-600">
+        <p className="text-[15.5px] leading-relaxed text-muted-foreground">
           {t.review.subtitle}
         </p>
       </header>
 
       {/* Learning Metrics Summary */}
-      <section aria-labelledby="metrics-heading" className="rounded-lg border border-slate-200 bg-white p-6">
-        <h2 id="metrics-heading" className="text-sm font-semibold text-slate-900 mb-4">
-          {t.review.learningSignals}
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
-          <div>
-            <p className="text-xs text-slate-500">{t.review.lessonsFinished}</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-              {metrics.completedLessons} / {metrics.totalJourneyLessons}
-            </p>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-semibold">{t.review.learningSignals}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+            <div>
+              <p className="text-xs text-muted-foreground">{t.review.lessonsFinished}</p>
+              <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
+                {metrics.completedLessons} / {metrics.totalJourneyLessons}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.review.firstAttemptAccuracy}</p>
+              <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
+                {metrics.firstAttemptAccuracyPct !== null
+                  ? `${metrics.firstAttemptAccuracyPct}%`
+                  : '—'}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.review.retryRecoveries}</p>
+              <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
+                {metrics.retryRecoveredCount}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.review.exercisesSolved}</p>
+              <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
+                {metrics.exercisesPassed}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.review.recallAccuracy}</p>
+              <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
+                {metrics.delayedReviewAccuracyPct !== null
+                  ? `${metrics.delayedReviewAccuracyPct}%`
+                  : '—'}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.review.hintsRequested}</p>
+              <p className="mt-1 font-mono text-lg font-semibold text-foreground tabular-nums">
+                {metrics.hintsUsed}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.review.firstAttemptAccuracy}</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-              {metrics.firstAttemptAccuracyPct !== null
-                ? `${metrics.firstAttemptAccuracyPct}%`
-                : '—'}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.review.retryRecoveries}</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-              {metrics.retryRecoveredCount}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.review.exercisesSolved}</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-              {metrics.exercisesPassed}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.review.recallAccuracy}</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-              {metrics.delayedReviewAccuracyPct !== null
-                ? `${metrics.delayedReviewAccuracyPct}%`
-                : '—'}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">{t.review.hintsRequested}</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-              {metrics.hintsUsed}
-            </p>
-          </div>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
       {/* Filter Bar: Queue Mode + Unit Selector */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'due'}
-            onClick={() => setMode('due')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              mode === 'due' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {t.review.dueTab(dueQuestions.length)}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'all'}
-            onClick={() => setMode('all')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              mode === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {t.review.allTab(allQuestions.length)}
-          </button>
-        </div>
+        <Tabs value={mode} onValueChange={(val) => setMode(val as 'due' | 'all')}>
+          <TabsList>
+            <TabsTrigger value="due" className="text-xs cursor-pointer">
+              {t.review.dueTab(dueQuestions.length)}
+            </TabsTrigger>
+            <TabsTrigger value="all" className="text-xs cursor-pointer">
+              {t.review.allTab(allQuestions.length)}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter recall checks by unit">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Filter recall checks by unit"
+        >
           {[0, 1, 2, 3, 4].map((u) => {
             const active = unitFilter === u;
             return (
-              <button
+              <Button
                 key={u}
                 type="button"
+                size="xs"
+                variant={active ? 'default' : 'outline'}
                 onClick={() => setUnitFilter(u)}
                 aria-pressed={active}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#0F172A] text-white'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900'
-                }`}
+                className="cursor-pointer"
               >
                 {u === 0 ? t.units.allUnits : `${t.units.unitWord} ${u}`}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -335,25 +334,28 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
 
       {/* Review Questions List */}
       {visibleQuestions.length === 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-8 text-center space-y-3">
-          <p className="text-base font-semibold text-slate-900">
-            {t.review.nothingOverdue}
-          </p>
-          <p className="text-sm text-slate-600 max-w-md mx-auto">
-            {t.review.nothingOverdueDesc}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('all');
-              setUnitFilter(0);
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer"
-          >
-            <span>{t.review.practiceAllBtn}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        <Card>
+          <CardContent className="p-8 text-center space-y-3">
+            <p className="text-base font-semibold text-foreground">
+              {t.review.nothingOverdue}
+            </p>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              {t.review.nothingOverdueDesc}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setMode('all');
+                setUnitFilter(0);
+              }}
+              className="cursor-pointer"
+            >
+              <span>{t.review.practiceAllBtn}</span>
+              <ArrowRight className="size-4" />
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="space-y-5">
           {visibleQuestions.map((q) => {
@@ -366,130 +368,130 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
               : q.lessonTitle;
 
             return (
-              <article
-                key={q.id}
-                className="rounded-lg border border-slate-200 bg-white p-6 space-y-4"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-medium text-[#1D4ED8]">
-                      {lessonMeta && lessonMeta.unitNumber > 0
-                        ? `${t.units.unitWord} ${lessonMeta.unitNumber} · `
-                        : ''}
-                      {q.concept} · {lessonTitleLoc}
-                    </p>
-                    <h3 className="text-base font-semibold text-slate-900">
-                      {q.prompt}
-                    </h3>
+              <Card key={q.id}>
+                <CardHeader className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {lessonMeta && lessonMeta.unitNumber > 0 && (
+                        <Badge variant="secondary">
+                          {t.units.unitWord} {lessonMeta.unitNumber}
+                        </Badge>
+                      )}
+                      <span className="text-xs text-muted-foreground">
+                        {q.concept} · {lessonTitleLoc}
+                      </span>
+                    </div>
+
+                    {outcome?.lastCorrect !== null && outcome?.lastCorrect !== undefined && (
+                      <Badge variant={outcome.lastCorrect ? 'default' : 'outline'}>
+                        {outcome.lastCorrect
+                          ? t.review.recalledPreviously
+                          : t.review.needsAnotherPass}
+                      </Badge>
+                    )}
                   </div>
+                  <CardTitle className="text-base font-semibold">{q.prompt}</CardTitle>
+                </CardHeader>
 
-                  {outcome?.lastCorrect !== null && outcome?.lastCorrect !== undefined && (
-                    <span
-                      className={`text-xs font-medium ${
-                        outcome.lastCorrect ? 'text-emerald-700' : 'text-amber-800'
-                      }`}
-                    >
-                      {outcome.lastCorrect
-                        ? t.review.recalledPreviously
-                        : t.review.needsAnotherPass}
-                    </span>
-                  )}
-                </div>
+                <CardContent className="space-y-4">
+                  {q.code && <CodeBlock code={q.code} />}
 
-                {q.code && <CodeBlock code={q.code} />}
-
-                <fieldset className="space-y-2">
-                  <legend className="sr-only">{q.concept} choices</legend>
-                  {q.options.map((opt) => (
-                    <label
-                      key={opt.option}
-                      className={`flex items-start gap-3 p-3 rounded-lg border transition-colors cursor-pointer ${
-                        picked === opt.option
-                          ? 'border-[#1D4ED8] bg-[#EFF6FF]/60'
-                          : 'border-slate-200 bg-white hover:bg-slate-50'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name={`rev-${q.id}`}
-                        value={opt.option}
-                        checked={picked === opt.option}
-                        onChange={() => {
-                          setSelectedAnswers((prev) => ({ ...prev, [q.id]: opt.option }));
-                          setCheckedMap((prev) => {
-                            const copy = { ...prev };
-                            delete copy[q.id];
-                            return copy;
-                          });
-                        }}
-                        className="mt-1 h-4 w-4 accent-[#1D4ED8] shrink-0"
-                      />
-                      <span className="text-sm text-slate-900 font-mono">{opt.option}</span>
-                    </label>
-                  ))}
-                </fieldset>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <button
-                    type="button"
-                    disabled={!picked}
-                    onClick={() => handleCheck(q)}
-                    className="px-4 py-2 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  <RadioGroup
+                    value={picked}
+                    onValueChange={(val) => {
+                      setSelectedAnswers((prev) => ({ ...prev, [q.id]: String(val) }));
+                      setCheckedMap((prev) => {
+                        const copy = { ...prev };
+                        delete copy[q.id];
+                        return copy;
+                      });
+                    }}
+                    aria-label={`${q.concept} choices`}
+                    className="gap-2"
                   >
-                    {t.review.checkRecall}
-                  </button>
+                    {q.options.map((opt, idx) => {
+                      const optId = `rev-${q.id}-${idx}`;
+                      return (
+                        <Label
+                          key={opt.option}
+                          htmlFor={optId}
+                          className={`flex items-start gap-3 p-3 rounded-lg border transition-colors cursor-pointer ${
+                            picked === opt.option
+                              ? 'border-primary bg-accent/60'
+                              : 'border-border bg-card hover:bg-muted/50'
+                          }`}
+                        >
+                          <RadioGroupItem id={optId} value={opt.option} className="mt-0.5" />
+                          <span className="text-sm text-foreground font-mono font-normal">
+                            {opt.option}
+                          </span>
+                        </Label>
+                      );
+                    })}
+                  </RadioGroup>
 
-                  <button
-                    type="button"
-                    onClick={() => onOpenLesson(q.lessonId)}
-                    className="text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
-                  >
-                    {t.review.revisitLessonPrefix} {lessonTitleLoc}
-                  </button>
-                </div>
-
-                {result && (
-                  <div
-                    role="status"
-                    className={`rounded-lg border p-3.5 text-sm space-y-1 ${
-                      result.isCorrect
-                        ? 'border-emerald-200 bg-emerald-50/50 text-slate-800'
-                        : 'border-amber-200 bg-amber-50/60 text-slate-800'
-                    }`}
-                  >
-                    <p
-                      className={`font-semibold inline-flex items-center gap-1.5 ${
-                        result.isCorrect ? 'text-emerald-800' : 'text-amber-900'
-                      }`}
+                  {result && (
+                    <Alert
+                      role="status"
+                      className={
+                        result.isCorrect
+                          ? 'border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/25'
+                          : 'border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/25'
+                      }
                     >
                       {result.isCorrect ? (
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 className="size-4 text-emerald-700 dark:text-emerald-400" />
                       ) : (
-                        <AlertCircle className="w-4 h-4" />
+                        <AlertCircle className="size-4 text-amber-700 dark:text-amber-400" />
                       )}
-                      <span>
+                      <AlertTitle>
                         {result.isCorrect
                           ? t.review.recalledAccurately
                           : t.review.worthRevisiting}
-                      </span>
-                    </p>
-                    <p className="leading-relaxed">{result.explanation}</p>
-                  </div>
-                )}
-              </article>
+                      </AlertTitle>
+                      <AlertDescription className="text-foreground/90">
+                        {result.explanation}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </CardContent>
+
+                <CardFooter className="flex flex-wrap items-center justify-between gap-3">
+                  <Button
+                    type="button"
+                    disabled={!picked}
+                    onClick={() => handleCheck(q)}
+                    className="cursor-pointer"
+                  >
+                    {t.review.checkRecall}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    onClick={() => onOpenLesson(q.lessonId)}
+                    className="px-0 cursor-pointer"
+                  >
+                    {t.review.revisitLessonPrefix} {lessonTitleLoc}
+                  </Button>
+                </CardFooter>
+              </Card>
             );
           })}
         </div>
       )}
 
+      <Separator />
+
       {/* Local Progress Backup & Reset */}
-      <section className="pt-8 border-t border-slate-200 space-y-4">
+      <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-foreground">
               {t.review.savedProgressTitle}
             </h2>
-            <p className="text-xs text-slate-500">{t.review.savedProgressDesc}</p>
+            <p className="text-xs text-muted-foreground">{t.review.savedProgressDesc}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -502,128 +504,133 @@ export const ReviewQueueView: React.FC<ReviewQueueViewProps> = ({
               aria-label={backupCopy.importBtn}
             />
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleExportBackup}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="size-3.5" />
               <span>{backupCopy.exportBtn}</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="size-3.5" />
               <span>{backupCopy.importBtn}</span>
-            </button>
+            </Button>
 
-            {!confirmReset ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setPendingImport(null);
-                  setConfirmReset(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-red-700 hover:border-red-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>{t.review.resetProgress}</span>
-              </button>
-            ) : (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-600">{t.review.confirmClearQuestion}</span>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReset(false)}
-                  className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 whitespace-nowrap cursor-pointer"
-                >
-                  {t.review.cancel}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onResetProgress();
-                    setCheckedMap({});
-                    setSelectedAnswers({});
-                    setConfirmReset(false);
-                    setBackupNotice(null);
-                  }}
-                  className="px-3 py-2 text-xs font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 whitespace-nowrap cursor-pointer"
-                >
-                  {t.review.confirmReset}
-                </button>
-              </div>
-            )}
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                setPendingImport(null);
+                setConfirmReset(true);
+              }}
+              className="cursor-pointer"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>{t.review.resetProgress}</span>
+            </Button>
           </div>
         </div>
 
-        {pendingImport && (
-          <div className="rounded-lg border border-[#1D4ED8]/30 bg-[#EFF6FF]/60 p-4 space-y-3">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-                <span>{backupCopy.importPreviewTitle}</span>
-              </p>
-              <p className="text-xs text-slate-600">{backupCopy.importPreviewNote}</p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-mono tabular-nums text-slate-700">
-              <span>
-                {backupCopy.lessonsLabel}: <strong className="text-slate-900">{pendingImport.summary.completedLessons}</strong>
-              </span>
-              <span>
-                {backupCopy.cTopicsLabel}: <strong className="text-slate-900">{pendingImport.summary.masteredCTopics}</strong>
-              </span>
-              <span>
-                {backupCopy.pyqsLabel}: <strong className="text-slate-900">{pendingImport.summary.solvedPyqs}</strong>
-              </span>
-              <span>
-                {backupCopy.mocksLabel}: <strong className="text-slate-900">{pendingImport.summary.mockExamsCount}</strong>
-              </span>
-              <span>
-                {backupCopy.badgesLabel}: <strong className="text-slate-900">{pendingImport.summary.unlockedBadgesCount}</strong>
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
+        {/* Confirm Reset Dialog */}
+        <Dialog open={confirmReset} onOpenChange={setConfirmReset}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t.review.resetProgress}</DialogTitle>
+              <DialogDescription>{t.review.confirmClearQuestion}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
                 type="button"
-                onClick={handleConfirmImport}
-                className="px-3.5 py-2 text-xs font-medium rounded-lg bg-[#1D4ED8] text-white hover:bg-[#1E40AF] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {backupCopy.confirmImportBtn}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingImport(null)}
-                className="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap cursor-pointer"
+                variant="outline"
+                onClick={() => setConfirmReset(false)}
+                className="cursor-pointer"
               >
                 {t.review.cancel}
-              </button>
-            </div>
-          </div>
-        )}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  onResetProgress();
+                  setCheckedMap({});
+                  setSelectedAnswers({});
+                  setConfirmReset(false);
+                  toast.success(t.review.resetProgress);
+                }}
+                className="cursor-pointer"
+              >
+                {t.review.confirmReset}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
-        {backupNotice && (
-          <div
-            role="status"
-            className={`rounded-lg border px-4 py-3 text-xs flex items-start gap-2 ${
-              backupNotice.tone === 'success'
-                ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
-                : 'border-amber-200 bg-amber-50/80 text-amber-900'
-            }`}
-          >
-            {backupNotice.tone === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+        {/* Confirm Import Backup Dialog */}
+        <Dialog
+          open={Boolean(pendingImport)}
+          onOpenChange={(open) => {
+            if (!open) setPendingImport(null);
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{backupCopy.importPreviewTitle}</DialogTitle>
+              <DialogDescription>{backupCopy.importPreviewNote}</DialogDescription>
+            </DialogHeader>
+            {pendingImport && (
+              <div className="grid grid-cols-2 gap-2.5 text-xs font-mono tabular-nums py-2">
+                <div className="flex justify-between rounded-md border border-border px-2.5 py-2">
+                  <span className="text-muted-foreground">{backupCopy.lessonsLabel}</span>
+                  <strong className="text-foreground">{pendingImport.summary.completedLessons}</strong>
+                </div>
+                <div className="flex justify-between rounded-md border border-border px-2.5 py-2">
+                  <span className="text-muted-foreground">{backupCopy.cTopicsLabel}</span>
+                  <strong className="text-foreground">{pendingImport.summary.masteredCTopics}</strong>
+                </div>
+                <div className="flex justify-between rounded-md border border-border px-2.5 py-2">
+                  <span className="text-muted-foreground">{backupCopy.pyqsLabel}</span>
+                  <strong className="text-foreground">{pendingImport.summary.solvedPyqs}</strong>
+                </div>
+                <div className="flex justify-between rounded-md border border-border px-2.5 py-2">
+                  <span className="text-muted-foreground">{backupCopy.mocksLabel}</span>
+                  <strong className="text-foreground">{pendingImport.summary.mockExamsCount}</strong>
+                </div>
+                <div className="flex justify-between rounded-md border border-border px-2.5 py-2 col-span-2">
+                  <span className="text-muted-foreground">{backupCopy.badgesLabel}</span>
+                  <strong className="text-foreground">{pendingImport.summary.unlockedBadgesCount}</strong>
+                </div>
+              </div>
             )}
-            <span>{backupNotice.message}</span>
-          </div>
-        )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setPendingImport(null)}
+                className="cursor-pointer"
+              >
+                {t.review.cancel}
+              </Button>
+              <Button
+                type="button"
+                onClick={handleConfirmImport}
+                className="cursor-pointer"
+              >
+                {backupCopy.confirmImportBtn}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </section>
     </div>
   );

@@ -17,6 +17,11 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { AppLanguage, LearnerState } from '../types/curriculum';
 import { CModuleNumber } from '../types/cMastery';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 
 interface CMasteryRoadmapProps {
   state: LearnerState;
@@ -188,132 +193,121 @@ export const CMasteryRoadmap: React.FC<CMasteryRoadmapProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Header & Overall Mastery Strip */}
-      <section className="rounded-lg border border-slate-200 bg-white p-6 sm:p-7 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-          <div className="space-y-2 max-w-3xl">
-            <p className="text-xs font-medium text-[#1D4ED8] tabular-nums">{c.eyebrow}</p>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
-              {c.title}
-            </h1>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-slate-600">{c.subtitle}</p>
-          </div>
-
-          <div className="shrink-0 flex flex-col sm:items-end gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenCTopic(nextTopic.id)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <PlayCircle className="w-4 h-4" />
-              <span>
-                {allMastered
-                  ? c.reviewFinalBtn
-                  : stats.masteredCount === 0 && stats.inProgressCount === 0
-                    ? c.startFirstBtn
-                    : c.continueBtn(nextTopic.sequence)}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <span className="text-xs font-mono text-slate-500 tabular-nums">
-              {c.masteredOf(stats.masteredCount, stats.totalTopics, stats.pct)}
-            </span>
-          </div>
-        </div>
-
-        {/* Overall Progress Bar */}
-        <div className="space-y-2">
-          <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-            <div
-              className="h-full bg-[#1D4ED8] transition-all duration-300"
-              style={{ width: `${stats.pct}%` }}
-            />
-          </div>
-          <div className="flex items-start gap-2 text-xs text-slate-600 pt-1">
-            <ShieldCheck className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
-            <span>{c.strictRule}</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Inline Lock Notice (when learner tries to jump ahead) */}
-      {lockedNotice && (
-        <div
-          role="alert"
-          className="rounded-lg border border-amber-300 bg-amber-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <Lock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-amber-950">
-                {c.lockedBannerTitle(lockedNotice.targetSeq)}
-              </p>
-              <p className="text-xs sm:text-sm text-amber-900 leading-relaxed">
-                {c.lockedBannerBody(lockedNotice.prereqSeq, lockedNotice.prereqTitle)}
+      {/* Header & Overall Mastery Card */}
+      <Card>
+        <CardContent className="p-2 sm:p-3 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+            <div className="space-y-2 max-w-3xl">
+              <Badge variant="secondary" className="tabular-nums">
+                {c.eyebrow}
+              </Badge>
+              <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
+                {c.title}
+              </h1>
+              <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground">
+                {c.subtitle}
               </p>
             </div>
+
+            <div className="shrink-0 flex flex-col sm:items-end gap-2">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => onOpenCTopic(nextTopic.id)}
+                className="cursor-pointer"
+              >
+                <PlayCircle className="size-4" />
+                <span>
+                  {allMastered
+                    ? c.reviewFinalBtn
+                    : stats.masteredCount === 0 && stats.inProgressCount === 0
+                      ? c.startFirstBtn
+                      : c.continueBtn(nextTopic.sequence)}
+                </span>
+                <ArrowRight className="size-4" />
+              </Button>
+              <span className="text-xs font-mono text-muted-foreground tabular-nums">
+                {c.masteredOf(stats.masteredCount, stats.totalTopics, stats.pct)}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0 pl-8 sm:pl-0">
-            <button
-              type="button"
-              onClick={() => {
-                const target = lockedNotice.prereqId;
-                setLockedNotice(null);
-                onOpenCTopic(target);
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <span>{c.jumpToPrereqBtn(lockedNotice.prereqSeq)}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLockedNotice(null)}
-              className="px-3 py-2 text-xs font-medium text-amber-900 hover:underline whitespace-nowrap cursor-pointer"
-            >
-              {c.dismissBtn}
-            </button>
+
+          <div className="space-y-2.5">
+            <Progress value={stats.pct} className="[&_[data-slot=progress-track]]:h-2" />
+            <div className="flex items-start gap-2 text-xs text-muted-foreground pt-1">
+              <ShieldCheck className="size-4 text-primary shrink-0 mt-0.5" />
+              <span>{c.strictRule}</span>
+            </div>
           </div>
-        </div>
+        </CardContent>
+      </Card>
+
+      {/* Inline Lock Alert */}
+      {lockedNotice && (
+        <Alert className="border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/30">
+          <Lock className="size-4 text-amber-700 dark:text-amber-400" />
+          <AlertTitle className="text-amber-950 dark:text-amber-200">
+            {c.lockedBannerTitle(lockedNotice.targetSeq)}
+          </AlertTitle>
+          <AlertDescription className="space-y-3 text-amber-900 dark:text-amber-300">
+            <p>{c.lockedBannerBody(lockedNotice.prereqSeq, lockedNotice.prereqTitle)}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  const target = lockedNotice.prereqId;
+                  setLockedNotice(null);
+                  onOpenCTopic(target);
+                }}
+                className="cursor-pointer"
+              >
+                <span>{c.jumpToPrereqBtn(lockedNotice.prereqSeq)}</span>
+                <ArrowRight className="size-3.5" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setLockedNotice(null)}
+                className="cursor-pointer"
+              >
+                {c.dismissBtn}
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
       )}
 
-      {/* Module Filter Tabs */}
+      {/* Module Filter Buttons */}
       <div
-        className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3"
-        role="tablist"
+        className="flex flex-wrap items-center gap-2 border-b border-border pb-3"
+        role="group"
         aria-label="Filter Core C modules"
       >
-        <button
+        <Button
           type="button"
-          role="tab"
-          aria-selected={selectedModule === 0}
+          size="sm"
+          variant={selectedModule === 0 ? 'default' : 'outline'}
           onClick={() => setSelectedModule(0)}
-          className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-            selectedModule === 0
-              ? 'bg-[#0F172A] text-white'
-              : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className="cursor-pointer"
         >
           {c.allModules(C_MODULES.length)}
-        </button>
+        </Button>
         {C_MODULES.map((mod) => {
           const active = selectedModule === mod.number;
           const mStat = stats.moduleStats.find((s) => s.moduleNumber === mod.number);
           return (
-            <button
+            <Button
               key={mod.number}
               type="button"
-              role="tab"
-              aria-selected={active}
+              size="sm"
+              variant={active ? 'default' : 'outline'}
               onClick={() => setSelectedModule(mod.number)}
-              className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap tabular-nums cursor-pointer ${
-                active
-                  ? 'bg-[#0F172A] text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+              className="tabular-nums cursor-pointer"
             >
               {c.moduleWord} {mod.number} · {mStat?.mastered ?? 0}/{mStat?.total ?? 0}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -336,133 +330,136 @@ export const CMasteryRoadmap: React.FC<CMasteryRoadmapProps> = ({
             >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="space-y-1 max-w-3xl">
-                  <p className="text-xs font-semibold text-[#1D4ED8] tabular-nums">
-                    {c.moduleWord} {mod.number} · {modTopics.length} {c.topicsWord}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary" className="tabular-nums">
+                      {c.moduleWord} {mod.number}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {modTopics.length} {c.topicsWord}
+                    </span>
+                  </div>
                   <h2
                     id={`c-mod-${mod.number}-heading`}
-                    className="text-2xl font-semibold text-slate-900"
+                    className="text-2xl font-semibold text-foreground"
                   >
                     {mod.title[lang]}
                   </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed">{mod.subtitle[lang]}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {mod.subtitle[lang]}
+                  </p>
                 </div>
 
                 <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
-                  <span className="text-xs font-mono text-slate-600 tabular-nums">
+                  <span className="text-xs font-mono text-muted-foreground tabular-nums">
                     {mStat.mastered} / {mStat.total} ({mStat.pct}%)
                   </span>
-                  <div className="w-40 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-600 transition-all duration-300"
-                      style={{ width: `${mStat.pct}%` }}
+                  <div className="w-40">
+                    <Progress
+                      value={mStat.pct}
+                      className="[&_[data-slot=progress-track]]:h-1.5"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-200">
-                {modTopics.map((topic) => {
-                  const unlocked = isCTopicUnlocked(state, topic.id);
-                  const prog = state.cMastery?.[topic.id];
-                  const gate = getCTopicGateStatus(topic, prog);
-                  const gatesCleared =
-                    (gate.gate1Done ? 1 : 0) +
-                    (gate.gate2Done ? 1 : 0) +
-                    (gate.gate3Done ? 1 : 0) +
-                    (gate.gate4Done ? 1 : 0);
-                  const hasStarted =
-                    Boolean(prog) &&
-                    (prog.inspectedLines.length > 0 ||
-                      prog.maxDryRunStepReached > 0 ||
-                      prog.passedQuizIds.length > 0 ||
-                      prog.attempts > 0);
-                  const seqLabel = String(topic.sequence).padStart(2, '0');
+              <Card className="py-0">
+                <div className="divide-y divide-border">
+                  {modTopics.map((topic) => {
+                    const unlocked = isCTopicUnlocked(state, topic.id);
+                    const prog = state.cMastery?.[topic.id];
+                    const gate = getCTopicGateStatus(topic, prog);
+                    const gatesCleared =
+                      (gate.gate1Done ? 1 : 0) +
+                      (gate.gate2Done ? 1 : 0) +
+                      (gate.gate3Done ? 1 : 0) +
+                      (gate.gate4Done ? 1 : 0);
+                    const hasStarted =
+                      Boolean(prog) &&
+                      (prog.inspectedLines.length > 0 ||
+                        prog.maxDryRunStepReached > 0 ||
+                        prog.passedQuizIds.length > 0 ||
+                        prog.attempts > 0);
+                    const seqLabel = String(topic.sequence).padStart(2, '0');
 
-                  return (
-                    <div
-                      key={topic.id}
-                      className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                        !unlocked ? 'bg-slate-50/70' : ''
-                      }`}
-                    >
-                      <div className="space-y-1.5 max-w-2xl">
-                        <div className="flex items-baseline gap-2.5">
-                          <span className="font-mono text-xs text-slate-400 tabular-nums">
-                            {seqLabel}.
-                          </span>
-                          <h3
-                            className={`text-base font-semibold ${
-                              unlocked ? 'text-slate-900' : 'text-slate-500'
-                            }`}
+                    return (
+                      <div
+                        key={topic.id}
+                        className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                          !unlocked ? 'bg-muted/40' : ''
+                        }`}
+                      >
+                        <div className="space-y-1.5 max-w-2xl">
+                          <div className="flex items-baseline gap-2.5">
+                            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                              {seqLabel}.
+                            </span>
+                            <h3
+                              className={`text-base font-semibold ${
+                                unlocked ? 'text-foreground' : 'text-muted-foreground'
+                              }`}
+                            >
+                              {topic.title[lang]}
+                            </h3>
+                          </div>
+                          <p className="text-sm leading-relaxed pl-7 text-muted-foreground">
+                            {topic.summary[lang]}
+                          </p>
+                          <div className="pl-7 flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums pt-0.5">
+                            <span className="inline-flex items-center gap-1">
+                              <Code2 className="size-3.5" />
+                              {topic.estimatedMinutes} {c.minWord}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{c.gatesLabel(gatesCleared)}</span>
+                            {gate.isMastered ? (
+                              <Badge variant="default">
+                                <CheckCircle2 className="size-3" />
+                                {c.statusMastered}
+                              </Badge>
+                            ) : !unlocked ? (
+                              <Badge variant="outline">
+                                <Lock className="size-3" />
+                                {c.statusLocked(topic.sequence - 1)}
+                              </Badge>
+                            ) : hasStarted ? (
+                              <Badge variant="secondary">{c.statusInProgress}</Badge>
+                            ) : (
+                              <Badge variant="outline">{c.statusReady}</Badge>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="pl-7 sm:pl-0 shrink-0">
+                          <Button
+                            type="button"
+                            variant={
+                              !unlocked
+                                ? 'secondary'
+                                : gate.isMastered
+                                  ? 'outline'
+                                  : 'default'
+                            }
+                            onClick={() => handleTopicClick(topic.id, topic.sequence)}
+                            className="cursor-pointer"
                           >
-                            {topic.title[lang]}
-                          </h3>
-                        </div>
-                        <p
-                          className={`text-sm leading-relaxed pl-7 ${
-                            unlocked ? 'text-slate-600' : 'text-slate-500'
-                          }`}
-                        >
-                          {topic.summary[lang]}
-                        </p>
-                        <div className="pl-7 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums pt-0.5">
-                          <span className="inline-flex items-center gap-1">
-                            <Code2 className="w-3.5 h-3.5 text-slate-400" />
-                            {topic.estimatedMinutes} {c.minWord}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{c.gatesLabel(gatesCleared)}</span>
-                          <span aria-hidden="true">·</span>
-                          {gate.isMastered ? (
-                            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              {c.statusMastered}
+                            {!unlocked && <Lock className="size-3.5" />}
+                            <span>
+                              {!unlocked
+                                ? c.actionLocked
+                                : gate.isMastered
+                                  ? c.actionReview
+                                  : hasStarted
+                                    ? c.actionContinue
+                                    : c.actionStart}
                             </span>
-                          ) : !unlocked ? (
-                            <span className="inline-flex items-center gap-1 font-medium text-slate-500">
-                              <Lock className="w-3.5 h-3.5" />
-                              {c.statusLocked(topic.sequence - 1)}
-                            </span>
-                          ) : hasStarted ? (
-                            <span className="font-medium text-[#1D4ED8]">{c.statusInProgress}</span>
-                          ) : (
-                            <span className="font-medium text-slate-700">{c.statusReady}</span>
-                          )}
+                            {unlocked && <ArrowRight className="size-4" />}
+                          </Button>
                         </div>
                       </div>
-
-                      <div className="pl-7 sm:pl-0 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleTopicClick(topic.id, topic.sequence)}
-                          className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                            !unlocked
-                              ? 'border border-slate-200 bg-slate-100 text-slate-500 hover:bg-slate-200/70'
-                              : gate.isMastered
-                                ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                                : hasStarted
-                                  ? 'bg-[#1D4ED8] text-white hover:bg-[#1E40AF]'
-                                  : 'bg-[#0F172A] text-white hover:bg-slate-800'
-                          }`}
-                        >
-                          {!unlocked && <Lock className="w-3.5 h-3.5" />}
-                          <span>
-                            {!unlocked
-                              ? c.actionLocked
-                              : gate.isMastered
-                                ? c.actionReview
-                                : hasStarted
-                                  ? c.actionContinue
-                                  : c.actionStart}
-                          </span>
-                          {unlocked && <ArrowRight className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              </Card>
             </section>
           );
         })}

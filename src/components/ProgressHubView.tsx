@@ -2,6 +2,7 @@ import React from 'react';
 import { Award, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { LearnerState, ReviewQuestion } from '../types/curriculum';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AchievementsView } from './AchievementsView';
 import { ReviewQueueView } from './ReviewQueueView';
 
@@ -35,44 +36,23 @@ export const ProgressHubView: React.FC<ProgressHubViewProps> = ({
   const { t } = useLanguage();
 
   return (
-    <div className="space-y-6">
-      <div
-        className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80"
-        role="tablist"
-        aria-label="Progress sections"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeSubtab === 'review'}
-          onClick={() => onChangeSubtab('review')}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-            activeSubtab === 'review'
-              ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
+    <Tabs
+      value={activeSubtab}
+      onValueChange={(val) => onChangeSubtab(val as ProgressSubtab)}
+      className="space-y-6"
+    >
+      <TabsList aria-label="Progress sections" className="h-9">
+        <TabsTrigger value="review" className="px-3.5 text-xs cursor-pointer">
+          <RotateCcw className="size-3.5" />
           <span>{t.progressHub.reviewSubtab}</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeSubtab === 'achievements'}
-          onClick={() => onChangeSubtab('achievements')}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-            activeSubtab === 'achievements'
-              ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <Award className="w-3.5 h-3.5" />
+        </TabsTrigger>
+        <TabsTrigger value="achievements" className="px-3.5 text-xs cursor-pointer">
+          <Award className="size-3.5" />
           <span>{t.progressHub.achievementsSubtab}</span>
-        </button>
-      </div>
+        </TabsTrigger>
+      </TabsList>
 
-      {activeSubtab === 'review' ? (
+      <TabsContent value="review">
         <ReviewQueueView
           state={state}
           onRecordReview={onRecordReview}
@@ -80,7 +60,9 @@ export const ProgressHubView: React.FC<ProgressHubViewProps> = ({
           onResetProgress={onResetProgress}
           onImportProgress={onImportProgress}
         />
-      ) : (
+      </TabsContent>
+
+      <TabsContent value="achievements">
         <AchievementsView
           state={state}
           onOpenLesson={onOpenLesson}
@@ -89,7 +71,7 @@ export const ProgressHubView: React.FC<ProgressHubViewProps> = ({
           onOpenMockExam={onOpenMockExam}
           onOpenCMastery={onOpenCMastery}
         />
-      )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 };
