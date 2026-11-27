@@ -590,19 +590,19 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
     target: 3,
     copy: {
       en: {
-        title: 'Organizer Myth-Buster',
-        description: 'Master 3 MAKAUT PYQs flagged by the Exam Misprint Guard.',
-        unitLabel: 'traps caught',
+        title: 'Answer-Key Fact-Checker',
+        description: 'Master 3 MAKAUT PYQs flagged with Exam Guide Answer-Key Corrections.',
+        unitLabel: 'fixes mastered',
       },
       bn: {
         title: 'ভুল-সংশোধনকারী',
-        description: 'Exam Misprint Guard চিহ্নিত ৩টি Organizer ভুল-উত্তর প্রশ্ন আয়ত্ত করুন।',
+        description: 'Exam Guide ভুল-উত্তর সংশোধনী চিহ্নিত ৩টি MAKAUT PYQ আয়ত্ত করুন।',
         unitLabel: 'সংশোধন',
       },
       hinglish: {
-        title: 'Organizer Myth-Buster',
-        description: 'Exam Misprint Guard wale 3 Organizer answer-key traps master karo.',
-        unitLabel: 'traps caught',
+        title: 'Answer-Key Fact-Checker',
+        description: 'Exam Guide Answer-Key Correction wale 3 MAKAUT PYQs master karo.',
+        unitLabel: 'fixes mastered',
       },
     },
   },

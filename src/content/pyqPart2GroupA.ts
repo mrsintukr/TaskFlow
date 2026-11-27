@@ -1,10 +1,8 @@
 import { PyqQuestion } from '../types/pyq';
 
-const PART_2_PDF = '/assets/aistudio/DSA_PART2_6a48ce8b.pdf' as const;
-
 export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
   // =========================================================================
-  // UNIT 3 — TREES (MAKAUT ORGANIZER PART 2, pp. DSA-52 to DSA-55)
+  // UNIT 3 — TREES (MAKAUT GROUP A PYQs)
   // =========================================================================
   {
     id: 'pyq-a-threaded-right-null',
@@ -12,8 +10,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2007, 2016],
-    sourceRef: 'Part 2, p. DSA-53 · Trees Q1 (WBUT 2007, 2016)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Threaded Binary Trees (WBUT 2007, 2016)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -63,8 +60,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2010, 2014],
-    sourceRef: 'Part 2, p. DSA-53 · Trees Q5 (WBUT 2010, 2014)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Binary Tree Array Indexing (WBUT 2010, 2014)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -107,7 +103,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 2, p. DSA-53 · Trees Q5 (WBUT 2010, 2014)',
+      citation: 'MAKAUT Unit 3 · Binary Tree Array Indexing (WBUT 2010, 2014)',
       printedAnswer: {
         en: '(d) 5 (also misprints "parent node" as "present node")',
         bn: '(d) 5 (এবং "parent node"-এর বদলে "present node" ছাপা হয়েছে)',
@@ -119,9 +115,9 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
         hinglish: '(b) 3 (1-based: floor(6/2) = 3)',
       },
       explanation: {
-        en: 'The Organizer both misspells "parent" as "present" and prints (d) 5, which is wrong under every binary tree indexing convention. With 1-based indexing (standard in MAKAUT), floor(6/2) = 3.',
-        bn: 'Organizer-এ "parent"-কে "present" ছাপা হয়েছে এবং উত্তর (d) 5 দেওয়া আছে, যা সব নিয়ম অনুযায়ী ভুল। MAKAUT-এর 1-based নিয়মে সঠিক উত্তর floor(6/2) = 3।',
-        hinglish: 'Organizer mein "parent" ko "present" likha hai aur answer (d) 5 print kiya hai, jo har indexing rule ke hisaab se galat hai. Standard 1-based indexing mein floor(6/2) = 3 sahi hai.',
+        en: 'Common exam guides both misspell "parent" as "present" and print (d) 5, which is wrong under every binary tree indexing convention. With 1-based indexing (standard in MAKAUT), floor(6/2) = 3.',
+        bn: 'প্রচলিত গাইডে "parent"-কে "present" ছাপা হয়েছে এবং উত্তর (d) 5 দেওয়া আছে, যা সব নিয়ম অনুযায়ী ভুল। MAKAUT-এর 1-based নিয়মে সঠিক উত্তর floor(6/2) = 3।',
+        hinglish: 'Popular exam guides mein "parent" ko "present" likha hai aur answer (d) 5 print kiya hai, jo har indexing rule ke hisaab se galat hai. Standard 1-based indexing mein floor(6/2) = 3 sahi hai.',
       },
     },
     rubricPoints: ['Apply parent(i) = floor(i / 2) for 1-based array binary tree', 'Verify parent(6) = 3'],
@@ -132,8 +128,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2014],
-    sourceRef: 'Part 2, p. DSA-54 · Trees Q10 (WBUT 2014)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Binary Tree Counting (WBUT 2014)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -181,8 +176,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2014],
-    sourceRef: 'Part 2, p. DSA-54 · Trees Q11 (WBUT 2014)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Binary Tree Traversals (WBUT 2014)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -235,8 +229,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2015],
-    sourceRef: 'Part 2, p. DSA-54 · Trees Q13 (WBUT 2015)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Binary Tree Properties (WBUT 2015)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -277,7 +270,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 2, p. DSA-54 · Trees Q13 (WBUT 2015)',
+      citation: 'MAKAUT Unit 3 · Binary Tree Leaf-Degree Identity (WBUT 2015)',
       printedAnswer: {
         en: '(d) cannot be said',
         bn: '(d) cannot be said',
@@ -289,9 +282,9 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
         hinglish: '(b) n - 1',
       },
       explanation: {
-        en: 'The Organizer contradicts itself! On p. DSA-54 it prints "(d) cannot be said", yet on p. DSA-91 (Long Answer Q15(b)) the exact same book proves n_0 = n_2 + 1, which directly gives n_2 = n - 1.',
-        bn: 'বইটি নিজের সাথেই বিরোধিতা করেছে! DSA-54 পাতায় "(d) cannot be said" ছাপা আছে, অথচ DSA-91 পাতায় (Long Q15b) একই বই প্রমাণ করেছে n_0 = n_2 + 1, অর্থাৎ n_2 = n - 1।',
-        hinglish: 'Organizer khud ko contradict karta hai! Page DSA-54 par "(d) cannot be said" print hai, jabki page DSA-91 (Long Q15b) par wahi book prove karti hai ki n_0 = n_2 + 1, yani n_2 = n - 1.',
+        en: 'Common exam guides contradict themselves here: their MCQ key prints "(d) cannot be said", yet their long-answer section proves the fundamental binary tree identity n_0 = n_2 + 1, which directly gives n_2 = n - 1.',
+        bn: 'প্রচলিত গাইডে এখানে স্ববিরোধিতা রয়েছে: MCQ উত্তরে "(d) cannot be said" ছাপা আছে, অথচ দীর্ঘ উত্তরের অংশে n_0 = n_2 + 1 প্রমাণ করা হয়েছে, যার অর্থ n_2 = n - 1।',
+        hinglish: 'Popular exam guides yahan khud ko contradict karte hain: MCQ key mein "(d) cannot be said" print hai, jabki long-answer section mein n_0 = n_2 + 1 prove kiya gaya hai, yani n_2 = n - 1.',
       },
     },
     rubricPoints: ['Use n_0 = n_2 + 1 binary tree identity', 'Conclude n_2 = n - 1'],
@@ -302,8 +295,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2019],
-    sourceRef: 'Part 2, p. DSA-54 · Trees Q19 (WBUT 2019)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Full Binary Trees (MAKAUT 2019)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -347,7 +339,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
   },
 
   // =========================================================================
-  // UNIT 4 — GRAPHS (MAKAUT ORGANIZER PART 2, pp. DSA-95 to DSA-97)
+  // UNIT 4 — GRAPHS (MAKAUT GROUP A PYQs)
   // =========================================================================
   {
     id: 'pyq-a-graph-articulation-point',
@@ -355,8 +347,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2007],
-    sourceRef: 'Part 2, p. DSA-95 · Graphs Q1 (WBUT 2007)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 4 · Graph Connectivity (WBUT 2007)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -404,8 +395,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2011],
-    sourceRef: 'Part 2, p. DSA-96 · Graphs Q11 (WBUT 2011)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 4 · Complete Directed Graphs (WBUT 2011)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -446,7 +436,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 2, p. DSA-96 · Graphs Q11 (WBUT 2011)',
+      citation: 'MAKAUT Unit 4 · Complete Directed Graphs (WBUT 2011)',
       printedAnswer: {
         en: '(b) 10',
         bn: '(b) 10',
@@ -458,9 +448,9 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
         hinglish: '(c) 20',
       },
       explanation: {
-        en: 'The Organizer mistakenly applies the undirected formula n(n-1)/2 = 10 to a directed graph. For a complete directed graph without self-loops, each pair has two oppositely directed edges: n(n-1) = 5 × 4 = 20.',
-        bn: 'Organizer-এ ভুল করে Undirected গ্রাফের সূত্র n(n-1)/2 = 10 ব্যবহার করা হয়েছে। Complete Directed গ্রাফে সঠিক সংখ্যা n(n-1) = 20।',
-        hinglish: 'Organizer ne galti se undirected formula n(n-1)/2 = 10 laga diya. Complete directed graph mein har pair ke 2 directed edges hote hain: n(n-1) = 20.',
+        en: 'Common exam guides mistakenly apply the undirected formula n(n-1)/2 = 10 to a directed graph. For a complete directed graph without self-loops, each pair has two oppositely directed edges: n(n-1) = 5 × 4 = 20.',
+        bn: 'প্রচলিত গাইডে ভুল করে Undirected গ্রাফের সূত্র n(n-1)/2 = 10 ব্যবহার করা হয়েছে। Complete Directed গ্রাফে সঠিক সংখ্যা n(n-1) = 20।',
+        hinglish: 'Popular exam guides mein galti se undirected formula n(n-1)/2 = 10 laga diya gaya hai. Complete directed graph mein har pair ke 2 directed edges hote hain: n(n-1) = 20.',
       },
     },
     rubricPoints: ['Use n(n - 1) for complete directed graph without self-loops', 'Compute 5 × 4 = 20'],
@@ -471,8 +461,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2017],
-    sourceRef: 'Part 2, p. DSA-97 · Graphs Q15 (WBUT 2017)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 4 · Handshaking Lemma & Self-Loops (WBUT 2017)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -515,7 +504,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 2, p. DSA-97 · Graphs Q15 (WBUT 2017)',
+      citation: 'MAKAUT Unit 4 · Handshaking Lemma & Self-Loops (WBUT 2017)',
       printedAnswer: {
         en: '(a) 19',
         bn: '(a) 19',
@@ -527,9 +516,9 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
         hinglish: '(b) 20',
       },
       explanation: {
-        en: '19 is mathematically impossible! The Organizer counted the self-loop as degree +1 instead of +2, violating the Handshaking Lemma (∑deg(v) = 2|E|, always even) — which the same Organizer proves on p. DSA-107!',
-        bn: '19 গাণিতিকভাবে অসম্ভব! Organizer-এ self-loop-কে ২-এর বদলে ১ ধরা হয়েছে, যা Handshaking Lemma (ডিগ্রির সমষ্টি সর্বদা জোড়)-এর বিরোধী — অথচ p. DSA-107-এ বইটি নিজেই এটি প্রমাণ করেছে।',
-        hinglish: '19 mathematically impossible hai! Organizer ne self-loop ko +2 ki jagah +1 gin liya, jisse Handshaking Lemma (sum always even) toot gaya — jabki page DSA-107 par wahi book isey prove karti hai.',
+        en: '19 is mathematically impossible! Common exam guides count the self-loop as degree +1 instead of +2, violating the Handshaking Lemma (∑deg(v) = 2|E|, always even).',
+        bn: '19 গাণিতিকভাবে অসম্ভব! প্রচলিত গাইডে self-loop-কে ২-এর বদলে ১ ধরা হয়েছে, যা Handshaking Lemma (ডিগ্রির সমষ্টি সর্বদা জোড়)-এর বিরোধী।',
+        hinglish: '19 mathematically impossible hai! Popular exam guides mein self-loop ko +2 ki jagah +1 gin liya gaya hai, jisse Handshaking Lemma (sum always even) toot jata hai.',
       },
     },
     rubricPoints: ['Apply Handshaking Lemma ∑deg(v) = 2|E|', 'Count self-loop as +2 to vertex degree ⇒ 20'],
@@ -540,8 +529,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2017],
-    sourceRef: 'Part 2, p. DSA-97 · Graphs Q17 (WBUT 2017)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 4 · Graph Walks, Trails & Paths (WBUT 2017)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -585,7 +573,7 @@ export const PYQ_PART2_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 2, p. DSA-97 · Graphs Q17 (WBUT 2017)',
+      citation: 'MAKAUT Unit 4 · Path vs Trail Definition (WBUT 2017)',
       printedAnswer: {
         en: '(c) an open walk with no edge repetition',
         bn: '(c) an open walk with no edge repetition',

@@ -27,10 +27,6 @@ export interface PyqQuestion {
   marks: 1 | 5 | 15;
   years: number[];
   sourceRef: string;
-  pdfAssetPath:
-    | '/assets/aistudio/DSA_PART1_49b2ea1a.pdf'
-    | '/assets/aistudio/DSA_PART2_6a48ce8b.pdf'
-    | '/assets/aistudio/DSA_PART_3_97cdd99a.pdf';
   topicKey: string;
   topicLabel: LocalizedText;
   lessonId: string;

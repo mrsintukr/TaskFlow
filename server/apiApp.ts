@@ -501,7 +501,7 @@ export function createApiApp(): Express {
       question.complexityNote ? `Complexity Note: ${question.complexityNote}` : '',
       `Authoritative Marking Rubric (${question.marks} marks total):\n${question.rubricPoints.map((r, idx) => `${idx + 1}. ${r}`).join('\n')}`,
       question.organizerCorrection
-        ? `Important Organizer Misprint Guard: The printed Organizer wrongly lists "${question.organizerCorrection.printedAnswer.en}". The verified truth is "${question.organizerCorrection.verifiedAnswer.en}". Mention this trap if helpful.`
+        ? `Important Exam Guide Answer-Key Correction: Popular exam guides wrongly list "${question.organizerCorrection.printedAnswer.en}". The verified truth is "${question.organizerCorrection.verifiedAnswer.en}". Mention this trap if helpful.`
         : '',
       payload.mode === 'grade'
         ? `Learner's Submitted Answer:\n${payload.learnerAnswer}`

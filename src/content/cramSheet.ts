@@ -646,9 +646,9 @@ struct Node* deleteBST(struct Node *r, int k) {
     return r;
 }`,
     examTip: {
-      en: 'Avoid the Organizer p. DSA-69 typo (`nroot` & `& &x`) by writing this crisp recursive 3-case pattern.',
-      bn: 'Organizer p. DSA-69-এর ভুল কোড এড়িয়ে এই পরিচ্ছন্ন রিকার্সিভ ৩-কেস ডিলিট লিখুন।',
-      hinglish: 'Organizer p. DSA-69 ke buggy code se bacho — yeh clean recursive 3-case delete full 15M dilata hai.',
+      en: 'Avoid common exam-guide BST deletion typos (`nroot` & `& &x`) by writing this crisp recursive 3-case pattern.',
+      bn: 'প্রচলিত গাইডের ভুল BST ডিলিট কোড এড়িয়ে এই পরিচ্ছন্ন রিকার্সিভ ৩-কেস ডিলিট লিখুন।',
+      hinglish: 'Common exam-guide ke buggy BST delete code se bacho — yeh clean recursive 3-case delete full 15M dilata hai.',
     },
     lessonId: 'u3-05-bst-operations',
     visualizerId: 'bst-search',
@@ -676,9 +676,9 @@ struct Node* deleteBST(struct Node *r, int k) {
     }
 }`,
     examTip: {
-      en: 'Outer loop MUST be `cur != NULL || top >= 0` (fixes Organizer p. DSA-67 inverted `isEmpty` bug).',
-      bn: 'বাইরের লুপ অবশ্যই `cur != NULL || top >= 0` হবে (Organizer DSA-67-এর উল্টো শর্ত সংশোধন)।',
-      hinglish: 'Outer loop `cur != NULL || top >= 0` hona zaroori hai (DSA-67 mein inverted bug hai).',
+      en: 'Outer loop MUST be `cur != NULL || top >= 0` (fixes the inverted `isEmpty` bug printed in common exam guides).',
+      bn: 'বাইরের লুপ অবশ্যই `cur != NULL || top >= 0` হবে (প্রচলিত গাইডের উল্টো `isEmpty` শর্ত সংশোধন)।',
+      hinglish: 'Outer loop `cur != NULL || top >= 0` hona zaroori hai (common exam guides mein inverted `isEmpty` bug milta hai).',
     },
     lessonId: 'u3-04-trees-binary-threaded',
   },

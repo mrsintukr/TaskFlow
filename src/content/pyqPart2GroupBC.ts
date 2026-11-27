@@ -1,10 +1,8 @@
 import { PyqQuestion } from '../types/pyq';
 
-const PART_2_PDF = '/assets/aistudio/DSA_PART2_6a48ce8b.pdf' as const;
-
 export const PYQ_PART2_GROUP_BC: PyqQuestion[] = [
   // =========================================================================
-  // GROUP B (5-MARK SHORT ANSWERS) — PART 2 (TREES & GRAPHS)
+  // GROUP B (5-MARK SHORT ANSWERS) — TREES & GRAPHS
   // =========================================================================
   {
     id: 'pyq-b-btree-vs-bplustree',
@@ -12,8 +10,7 @@ export const PYQ_PART2_GROUP_BC: PyqQuestion[] = [
     group: 'B',
     marks: 5,
     years: [2016, 2022],
-    sourceRef: 'Part 2, pp. DSA-60, 65–66 · Trees Short Q10 & Q17 (WBUT 2016, 2022)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · B-Trees & B+ Trees (MAKAUT 2016, 2022)',
     topicKey: 'btree-bplustree',
     topicLabel: {
       en: 'B-Trees & B+ Trees',
@@ -65,8 +62,7 @@ export const PYQ_PART2_GROUP_BC: PyqQuestion[] = [
     group: 'B',
     marks: 5,
     years: [2008, 2011, 2018],
-    sourceRef: 'Part 2, pp. DSA-55, 67–68 · Trees Short Q2 & Long Q3(a) (WBUT 2008, 2011, 2018)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Threaded Binary Trees (WBUT 2008, 2011, 2018)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -139,8 +135,7 @@ void inorderThreaded(struct TNode *root) {
     group: 'B',
     marks: 5,
     years: [2014, 2019],
-    sourceRef: 'Part 2, pp. DSA-59, 91–92 · Trees Short Q8 & Long Q15(b) (WBUT 2014, 2019)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · Binary Tree Properties & Proofs (WBUT 2014, 2019)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -189,8 +184,7 @@ void inorderThreaded(struct TNode *root) {
     group: 'B',
     marks: 5,
     years: [2011, 2016],
-    sourceRef: 'Part 2, pp. DSA-57, 86–87 · Trees Short Q4 & Long Q12(a) (WBUT 2011, 2016)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · BST Validation & Min/Max (WBUT 2011, 2016)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -269,8 +263,7 @@ struct Node* findMax(struct Node *ptr) {
     group: 'B',
     marks: 5,
     years: [2008, 2012, 2014, 2016, 2018],
-    sourceRef: 'Part 2, pp. DSA-97–99 · Graphs Short Q1, Q2 & Q4 (WBUT 2008, 2012, 2014, 2016, 2018)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 4 · Minimum Spanning Trees (WBUT 2008–2018)',
     topicKey: 'graphs-mst-shortest-path',
     topicLabel: {
       en: 'MST (Kruskal & Prim) & Dijkstra Shortest Path',
@@ -323,8 +316,7 @@ struct Node* findMax(struct Node *ptr) {
     group: 'B',
     marks: 5,
     years: [2009, 2017, 2018],
-    sourceRef: 'Part 2, p. DSA-107 · Graphs Long Q1(c) (WBUT 2009, 2017, 2018)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 4 · Handshaking Lemma & Complete Graphs (WBUT 2009–2018)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -371,7 +363,7 @@ struct Node* findMax(struct Node *ptr) {
   },
 
   // =========================================================================
-  // GROUP C (15-MARK LONG ANSWERS) — PART 2 (TREES & GRAPHS)
+  // GROUP C (15-MARK LONG ANSWERS) — TREES & GRAPHS
   // =========================================================================
   {
     id: 'pyq-c-bst-insert-delete-c-code',
@@ -379,8 +371,7 @@ struct Node* findMax(struct Node *ptr) {
     group: 'C',
     marks: 15,
     years: [2007, 2008, 2014, 2017, 2019],
-    sourceRef: 'Part 2, pp. DSA-66, 68–70, 79–81, 92–93 · Trees Long Q1, Q3(b), Q9 & Q16',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · BST Insertion & Deletion (WBUT 2007–2019)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -476,11 +467,11 @@ struct Node* deleteBST(struct Node *root, int key) {
     return root;
 }`,
     organizerCorrection: {
-      citation: 'Part 2, pp. DSA-69 & DSA-80 · Trees Long Q3(b) & Q9',
+      citation: 'MAKAUT Unit 3 · BST Deletion C Code & Construction',
       printedAnswer: {
-        en: 'DSA-69 C code has "& &x" syntax error and undeclared "nroot = rp;"; DSA-80 diagram prints root 87 as "0037"',
-        bn: 'DSA-69 C কোডে "& &x" সিনট্যাক্স ত্রুটি ও অঘোষিত "nroot = rp;" আছে; DSA-80 চিত্রে রুট 87-কে ভুল করে "0037" লেখা হয়েছে',
-        hinglish: 'DSA-69 C code mein "& &x" syntax error aur undeclared "nroot = rp;" hai; DSA-80 diagram mein root 87 ko galat "0037" print kar diya hai',
+        en: 'Printed guide C code has "& &x" syntax error and undeclared "nroot = rp;"; diagram prints root 87 as "0037"',
+        bn: 'প্রচলিত গাইডের C কোডে "& &x" সিনট্যাক্স ত্রুটি ও অঘোষিত "nroot = rp;" আছে; চিত্রে রুট 87-কে ভুল করে "0037" লেখা হয়েছে',
+        hinglish: 'Common exam-guide C code mein "& &x" syntax error aur undeclared "nroot = rp;" hai; diagram mein root 87 ko galat "0037" print kar diya hai',
       },
       verifiedAnswer: {
         en: 'Use clean recursive deleteBST() with root = 87 (so 56, 85, 48, 72 legitimately sit in 87’s left subtree)',
@@ -488,9 +479,9 @@ struct Node* deleteBST(struct Node *root, int key) {
         hinglish: 'Clean recursive deleteBST() likho aur root 87 rakho (tabhi 56, 85, 48, 72 validly left subtree mein aayenge)',
       },
       explanation: {
-        en: 'In DSA-69, `while (p!= NULL & &x != p->data)` will not compile (broken `&&` operator) and `nroot` is never declared (should be `root`). In DSA-80, printing root 87 as 0037 breaks the BST invariant since 56, 85, 48, 72 > 37 are drawn to its left!',
-        bn: 'DSA-69-এ `& &x` কম্পাইল হবে না এবং `nroot` ভেরিয়েবলটি ডিক্লেয়ার করা নেই। DSA-80-এ রুট 87-কে 0037 ছাপায় বাম সাবট্রিতে 56, 85 থাকা BST নিয়ম ভেঙে দিয়েছে।',
-        hinglish: 'DSA-69 ka `& &x` compile nahi hoga aur `nroot` undeclared hai. DSA-80 mein root 87 ko 0037 print karne se BST rule toot jata hai kyunki 56, 85 left subtree mein draw hain!',
+        en: 'In common exam-guide C solutions, `while (p!= NULL & &x != p->data)` will not compile (broken `&&` operator) and `nroot` is never declared (should be `root`). Similarly, printing root 87 as 0037 breaks the BST invariant since 56, 85, 48, 72 > 37 are drawn to its left!',
+        bn: 'প্রচলিত গাইডের C কোডে `& &x` কম্পাইল হবে না এবং `nroot` ভেরিয়েবলটি ডিক্লেয়ার করা নেই। পাশাপাশি চিত্রে রুট 87-কে 0037 ছাপায় বাম সাবট্রিতে 56, 85 থাকা BST নিয়ম ভেঙে দিয়েছে।',
+        hinglish: 'Common exam-guide C code ka `& &x` compile nahi hoga aur `nroot` undeclared hai. Saath hi root 87 ko 0037 print karne se BST rule toot jata hai kyunki 56, 85 left subtree mein draw hain!',
       },
     },
     rubricPoints: [
@@ -506,8 +497,7 @@ struct Node* deleteBST(struct Node *root, int key) {
     group: 'C',
     marks: 15,
     years: [2009, 2010, 2014, 2016],
-    sourceRef: 'Part 2, pp. DSA-60–62, 70, 73–74, 81–84 · Trees Short Q12 & Long Q4(b), Q5(a), Q10(a)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · B-Tree Construction (WBUT 2009–2016)',
     topicKey: 'btree-bplustree',
     topicLabel: {
       en: 'B-Trees & B+ Trees',
@@ -568,8 +558,7 @@ struct Node* deleteBST(struct Node *root, int key) {
     group: 'C',
     marks: 15,
     years: [2007, 2010, 2014, 2016, 2019],
-    sourceRef: 'Part 2, pp. DSA-67, 75, 81, 84–85 · Trees Long Q2(b), Q5(c) & Q10(b)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 3 · AVL Construction & Iterative Inorder (WBUT 2007–2019)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -636,11 +625,11 @@ struct Node* deleteBST(struct Node *root, int key) {
     }
 }`,
     organizerCorrection: {
-      citation: 'Part 2, pp. DSA-67 & DSA-75 · Trees Long Q2(b) & Q5(c)',
+      citation: 'MAKAUT Unit 3 · AVL Rotations & Iterative Inorder',
       printedAnswer: {
-        en: 'DSA-67 prints "while(isEmpty(stack))" (inverted loop + misses root/left subtrees); DSA-75 labels the LL imbalance on inserting 6 as "RR rotation"',
-        bn: 'DSA-67-এ "while(isEmpty(stack))" উল্টো শর্ত ছাপা হয়েছে (রুটও বাদ পড়ে); DSA-75-এ 6 ইনসার্টে LL-কে ভুল করে "RR rotation" লেখা হয়েছে',
-        hinglish: 'DSA-67 mein "while(isEmpty(stack))" ulta condition likha hai (root bhi miss hota hai); DSA-75 mein 6 insert par LL imbalance ko galat "RR rotation" label kar diya hai',
+        en: 'Printed guide code writes "while(isEmpty(stack))" (inverted loop + misses root/left subtrees); AVL trace labels LL imbalance on inserting 6 as "RR rotation"',
+        bn: 'প্রচলিত গাইডে "while(isEmpty(stack))" উল্টো শর্ত ছাপা হয়েছে (রুটও বাদ পড়ে); AVL চিত্রে 6 ইনসার্টে LL-কে ভুল করে "RR rotation" লেখা হয়েছে',
+        hinglish: 'Common exam-guide code mein "while(isEmpty(stack))" ulta condition likha hai (root bhi miss hota hai); AVL trace mein 6 insert par LL imbalance ko galat "RR rotation" label kar diya hai',
       },
       verifiedAnswer: {
         en: 'Use while(cur != NULL || top >= 0) with inner left-push loop; inserting 6 at 8→7→6 is an LL imbalance fixed by a Single Right Rotation',
@@ -648,9 +637,9 @@ struct Node* deleteBST(struct Node *root, int key) {
         hinglish: 'Correct loop while(cur != NULL || top >= 0) likho; 8→7→6 ek LL imbalance hai jise Single Right Rotation fix karta hai',
       },
       explanation: {
-        en: 'Two major Organizer bugs caught here: (1) On p. DSA-67, `while(isEmpty(stack))` exits immediately when the stack has items and never pushes `root` or descends into `right(temp)`’s left chain. (2) On p. DSA-75, `8 → 7 → 6` leans left-left (LL), so it requires a Right Rotation — calling it "RR rotation" confuses the imbalance type with the rotation direction.',
-        bn: 'এখানে দুটি বড় ত্রুটি ধরা পড়েছে: (১) DSA-67-এর `while(isEmpty(stack))` শর্তটি উল্টো এবং রুট পুশ করে না। (২) DSA-75-এ `8 → 7 → 6` বাম-বাম (LL) ইমব্যালান্স, তাই Right Rotation হয় — এটিকে "RR rotation" বলা বিভ্রান্তিকর।',
-        hinglish: 'Yahan do bade Organizer bugs hain: (1) DSA-67 ka `while(isEmpty(stack))` ulta hai aur root ya right-subtree ke left children push nahi karta. (2) DSA-75 mein `8 → 7 → 6` LL imbalance hai (Right Rotation chahiye) — use "RR rotation" bolna galat hai.',
+        en: 'Two major exam-guide bugs caught here: (1) In iterative in-order code, `while(isEmpty(stack))` exits immediately when the stack has items and never pushes `root` or descends into `right(temp)`’s left chain. (2) In the AVL trace, `8 → 7 → 6` leans left-left (LL), so it requires a Right Rotation — calling it "RR rotation" confuses the imbalance type with the rotation direction.',
+        bn: 'এখানে প্রচলিত গাইডের দুটি বড় ত্রুটি ধরা পড়েছে: (১) ইটারেটিভ ইন-অর্ডার কোডে `while(isEmpty(stack))` শর্তটি উল্টো এবং রুট পুশ করে না। (২) AVL ট্রেসে `8 → 7 → 6` বাম-বাম (LL) ইমব্যালান্স, তাই Right Rotation হয় — এটিকে "RR rotation" বলা বিভ্রান্তিকর।',
+        hinglish: 'Yahan popular exam guides ke do bade bugs hain: (1) Iterative in-order mein `while(isEmpty(stack))` ulta hai aur root ya right-subtree ke left children push nahi karta. (2) AVL trace mein `8 → 7 → 6` LL imbalance hai (Right Rotation chahiye) — use "RR rotation" bolna galat hai.',
       },
     },
     rubricPoints: [
@@ -666,8 +655,7 @@ struct Node* deleteBST(struct Node *root, int key) {
     group: 'C',
     marks: 15,
     years: [2009, 2013, 2016, 2019],
-    sourceRef: 'Part 2, pp. DSA-103–106, 108–112 · Graphs Long Q1(a), Q3 & Q4(c)',
-    pdfAssetPath: PART_2_PDF,
+    sourceRef: 'Unit 4 · Graph Representations & Dijkstra Shortest Path (WBUT 2009–2019)',
     topicKey: 'graphs-mst-shortest-path',
     topicLabel: {
       en: 'MST (Kruskal & Prim) & Dijkstra Shortest Path',

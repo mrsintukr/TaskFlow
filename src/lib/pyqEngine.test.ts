@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { getLessonById } from '../content/curriculum';
 import {
   MAKAUT_PYQS,
-  PYQ_PDF_SOURCES,
   getPyqById,
   getPyqsByLessonId,
 } from '../content/pyqBank';
@@ -22,8 +21,7 @@ import {
 } from './pyqEngine';
 
 test('MAKAUT_PYQS validates curriculum links, visualizer links, multilingual copy, and Group A keys', () => {
-  assert.ok(MAKAUT_PYQS.length >= 50, 'Expected at least 50 curated MAKAUT PYQs across Parts 1, 2, and 3');
-  assert.equal(PYQ_PDF_SOURCES.length, 3, 'Expected Part 1, Part 2, and Part 3 PDF sources');
+  assert.ok(MAKAUT_PYQS.length >= 50, 'Expected at least 50 curated MAKAUT PYQs across Units 1-4');
   const ids = new Set<string>();
 
   for (const q of MAKAUT_PYQS) {
@@ -37,6 +35,19 @@ test('MAKAUT_PYQS validates curriculum links, visualizer links, multilingual cop
     assert.ok(q.prompt.en.length > 10);
     assert.ok(q.prompt.bn.length > 10);
     assert.ok(q.prompt.hinglish.length > 10);
+    assert.doesNotMatch(q.sourceRef, /Part [123]|DSA-\d|Organizer/i, `Unclean sourceRef on ${q.id}`);
+    if (q.organizerCorrection) {
+      assert.doesNotMatch(
+        q.organizerCorrection.citation,
+        /Part [123]|DSA-\d|Organizer/i,
+        `Unclean citation on ${q.id}`
+      );
+      assert.doesNotMatch(
+        q.organizerCorrection.explanation.en,
+        /Organizer|DSA-\d|Part [123]/i,
+        `Unclean correction explanation on ${q.id}`
+      );
+    }
 
     if (q.group === 'A') {
       assert.equal(q.marks, 1);
@@ -49,16 +60,18 @@ test('MAKAUT_PYQS validates curriculum links, visualizer links, multilingual cop
     }
   }
 
-  const part2Qs = MAKAUT_PYQS.filter(
-    (q) => q.pdfAssetPath === '/assets/aistudio/DSA_PART2_6a48ce8b.pdf'
+  const treesAndGraphsQs = MAKAUT_PYQS.filter(
+    (q) =>
+      q.topicKey.includes('tree') ||
+      q.topicKey.includes('graph')
   );
-  assert.ok(part2Qs.length >= 18, 'Expected comprehensive Part 2 Trees & Graphs PYQs');
-  assert.ok(part2Qs.some((q) => q.group === 'A'));
-  assert.ok(part2Qs.some((q) => q.group === 'B'));
-  assert.ok(part2Qs.some((q) => q.group === 'C'));
+  assert.ok(treesAndGraphsQs.length >= 18, 'Expected comprehensive Trees & Graphs PYQs');
+  assert.ok(treesAndGraphsQs.some((q) => q.group === 'A'));
+  assert.ok(treesAndGraphsQs.some((q) => q.group === 'B'));
+  assert.ok(treesAndGraphsQs.some((q) => q.group === 'C'));
   assert.ok(
-    part2Qs.filter((q) => Boolean(q.organizerCorrection)).length >= 5,
-    'Expected Part 2 Organizer Misprint Guard entries'
+    treesAndGraphsQs.filter((q) => Boolean(q.organizerCorrection)).length >= 5,
+    'Expected Trees & Graphs Exam Guide Answer-Key Correction entries'
   );
 });
 
@@ -88,7 +101,7 @@ test('filterPyqs accurately filters by Misprint Guard, Group, Unit, and Exam Yea
   assert.ok(year2022.every((q) => q.years.includes(2022)));
 });
 
-test('recordPyqMcqAttempt updates readiness stats and unlocks Organizer Myth-Buster badge', () => {
+test('recordPyqMcqAttempt updates readiness stats and unlocks Answer-Key Fact-Checker badge', () => {
   let state = createInitialState();
   const misprintQs = MAKAUT_PYQS.filter((q) => q.group === 'A' && q.organizerCorrection);
   assert.ok(misprintQs.length >= 3);

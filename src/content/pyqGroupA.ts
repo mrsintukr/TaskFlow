@@ -1,8 +1,5 @@
 import { PyqQuestion } from '../types/pyq';
 
-const PART_1_PDF = '/assets/aistudio/DSA_PART1_49b2ea1a.pdf' as const;
-const PART_3_PDF = '/assets/aistudio/DSA_PART_3_97cdd99a.pdf' as const;
-
 export const PYQ_GROUP_A: PyqQuestion[] = [
   {
     id: 'pyq-a-malloc-return',
@@ -10,8 +7,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2009, 2015, 2018],
-    sourceRef: 'Part 1 · Introduction (Q2, WBUT 2009)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 1 · Introduction & Dynamic Memory (WBUT 2009)',
     topicKey: 'arrays-memory',
     topicLabel: {
       en: 'Dynamic Memory & Array Representation',
@@ -55,7 +51,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     },
     rubricPoints: ['Identify void * as the return type of malloc()', 'Distinguish normal return (void *) from failure return (NULL)'],
     organizerCorrection: {
-      citation: 'Part 1, p.2 · Q2 [WBUT 2009]',
+      citation: 'MAKAUT Unit 1 · Dynamic Memory (WBUT 2009)',
       printedAnswer: {
         en: '(c) null pointer',
         bn: '(c) null pointer',
@@ -67,9 +63,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: '(d) void pointer (void *)',
       },
       explanation: {
-        en: 'The Organizer confuses the failure return value (NULL) with the function return type. In ISO C, malloc() always has return type void *.',
-        bn: 'Organizer বইটিতে ব্যর্থ হলে যে NULL রিটার্ন হয়, সেটিকে রিটার্ন টাইপ ভেবে ভুল করা হয়েছে। ISO C অনুযায়ী malloc()-এর রিটার্ন টাইপ সবসময় void *।',
-        hinglish: 'Organizer mein allocation failure value (NULL) ko return type samajh kar galat print kar diya gaya hai. ISO C mein malloc() ka return type hamesha void * hota hai.',
+        en: 'Common exam guides confuse the failure return value (NULL) with the function return type. In ISO C, malloc() always has return type void *.',
+        bn: 'প্রচলিত গাইডে ব্যর্থ হলে যে NULL রিটার্ন হয়, সেটিকে রিটার্ন টাইপ ভেবে ভুল করা হয়েছে। ISO C অনুযায়ী malloc()-এর রিটার্ন টাইপ সবসময় void *।',
+        hinglish: 'Popular exam guides mein allocation failure value (NULL) ko return type samajh kar galat print kar diya gaya hai. ISO C mein malloc() ka return type hamesha void * hota hai.',
       },
     },
   },
@@ -79,8 +75,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2013, 2016, 2018],
-    sourceRef: 'Part 1 · Introduction (Q9, WBUT 2013)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 1 · 2D Array Memory Addressing (WBUT 2013)',
     topicKey: 'arrays-memory',
     topicLabel: {
       en: 'Dynamic Memory & Array Representation',
@@ -125,11 +120,11 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     },
     rubricPoints: ['Apply Column-Major formula with row count M = 3', 'Compute offset = 5 and multiply by word size w = 4'],
     organizerCorrection: {
-      citation: 'Part 1, p.3 · Q9 [WBUT 2013]',
+      citation: 'MAKAUT Unit 1 · 2D Array Addressing (WBUT 2013)',
       printedAnswer: {
-        en: 'Option list omits 2020 (book margin notes "Answer: should be 2020")',
-        bn: 'অপশন তালিকায় 2020 ছিল না (বইয়ে পাশে লেখা আছে "Answer: should be 2020")',
-        hinglish: 'Original options mein 2020 missing tha (book note khud likhta hai "should be 2020")',
+        en: 'Option list omits 2020 (exam-guide margin notes "Answer: should be 2020")',
+        bn: 'অপশন তালিকায় 2020 ছিল না (গাইডের পাশে লেখা আছে "Answer: should be 2020")',
+        hinglish: 'Original options mein 2020 missing tha (guide note khud likhta hai "should be 2020")',
       },
       verifiedAnswer: {
         en: '2020 (for 4-byte int) or 2010 (for legacy 2-byte int)',
@@ -149,8 +144,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2007, 2010, 2016, 2018],
-    sourceRef: 'Part 1 · Introduction (WBUT 2007, 2010, 2016, 2018)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 1 · Asymptotic Analysis (WBUT 2007, 2010, 2016, 2018)',
     topicKey: 'asymptotic-analysis',
     topicLabel: {
       en: 'Asymptotic Notations & Recurrences',
@@ -201,8 +195,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2011, 2016, 2019, 2022],
-    sourceRef: 'Part 3 · Sorting & Hashing Q23 + Question 2019 Q1(i)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 1 · Searching (WBUT 2011–2022)',
     topicKey: 'searching',
     topicLabel: {
       en: 'Linear, Binary & Interpolation Search',
@@ -248,11 +241,11 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     complexityNote: 'Best: O(1) · Average/Worst: O(log₂ n)',
     rubricPoints: ['State T(n) = T(n/2) + c', 'Conclude O(log₂ n)'],
     organizerCorrection: {
-      citation: 'Part 3, p.4 · Q23 & Question 2019 Q1(i)',
+      citation: 'MAKAUT Unit 1 · Binary Search Complexity (2019 Q1)',
       printedAnswer: {
-        en: '(b) n log 2^n (garbled typesetting in Organizer)',
-        bn: '(b) n log 2^n (বইয়ে ভুল মুদ্রণ)',
-        hinglish: '(b) n log 2^n (Organizer mein printing typo)',
+        en: '(b) n log 2^n (garbled typesetting in common exam guides)',
+        bn: '(b) n log 2^n (প্রচলিত গাইডে ভুল মুদ্রণ)',
+        hinglish: '(b) n log 2^n (common exam guides mein printing typo)',
       },
       verifiedAnswer: {
         en: 'O(log₂ n)',
@@ -260,9 +253,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: 'O(log₂ n)',
       },
       explanation: {
-        en: 'The Organizer misprints log₂ n as "n log 2^n". Binary Search never takes O(n log n) — it is strictly logarithmic O(log₂ n).',
-        bn: 'Organizer বইটিতে log₂ n ছাপতে গিয়ে ভুল করে "n log 2^n" লেখা হয়েছে। Binary Search কখনোই O(n log n) নেয় না, এটি সর্বদা O(log₂ n)।',
-        hinglish: 'Organizer mein log₂ n ki jagah galat print hokar "n log 2^n" likh diya gaya hai. Binary Search hamesha logarithmic O(log₂ n) hota hai.',
+        en: 'Common exam guides misprint log₂ n as "n log 2^n". Binary Search never takes O(n log n) — it is strictly logarithmic O(log₂ n).',
+        bn: 'প্রচলিত গাইডে log₂ n ছাপতে গিয়ে ভুল করে "n log 2^n" লেখা হয়েছে। Binary Search কখনোই O(n log n) নেয় না, এটি সর্বদা O(log₂ n)।',
+        hinglish: 'Common exam guides mein log₂ n ki jagah galat print hokar "n log 2^n" likh diya gaya hai. Binary Search hamesha logarithmic O(log₂ n) hota hai.',
       },
     },
   },
@@ -272,8 +265,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2014, 2015, 2016, 2019],
-    sourceRef: 'Part 1 · Stacks & Queues (WBUT 2014, 2015, 2016, 2019)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 2 · Stacks & Expressions (WBUT 2014, 2015, 2016, 2019)',
     topicKey: 'expression-conversion',
     topicLabel: {
       en: 'Infix, Prefix & Postfix Expressions',
@@ -327,8 +319,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2012, 2016, 2022],
-    sourceRef: 'Part 3 · Question 2022 Q1(iv)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 2 · Postfix Evaluation (MAKAUT 2022 Q1)',
     topicKey: 'expression-conversion',
     topicLabel: {
       en: 'Infix, Prefix & Postfix Expressions',
@@ -382,8 +373,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2007, 2009, 2010, 2015, 2016],
-    sourceRef: 'Part 1 · Stacks & Queues Q14 + Part 3 · 2016 Q1',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 2 · Stacks & Queues (WBUT 2007–2016)',
     topicKey: 'queues-circular-deque',
     topicLabel: {
       en: 'Circular Queue, Priority Queue & Deque',
@@ -425,11 +415,11 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     },
     rubricPoints: ['Identify Deque supports both Stack and Queue behavior'],
     organizerCorrection: {
-      citation: 'Part 1, p.15 · Q14 [WBUT 2016] vs Part 3, p.45 · 2016 Paper',
+      citation: 'MAKAUT Unit 2 · Deque Behavior (WBUT 2016)',
       printedAnswer: {
-        en: '(b) as a queue (in Part 1 Q14)',
-        bn: '(b) as a queue (Part 1 Q14-এ ভুল উত্তর)',
-        hinglish: '(b) as a queue (Part 1 Q14 mein galat key)',
+        en: '(b) as a queue (in some topic-wise answer keys)',
+        bn: '(b) as a queue (কিছু টপিক-ভিত্তিক উত্তরপত্রে ভুল উত্তর)',
+        hinglish: '(b) as a queue (kuch topic-wise answer keys mein galat key)',
       },
       verifiedAnswer: {
         en: '(c) both as a stack and as a queue',
@@ -437,9 +427,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: '(c) both as a stack and as a queue',
       },
       explanation: {
-        en: 'Part 1 Q14 erroneously prints (b), contradicting the Part 3 2016 solution key which rightly marks (c). Deque supports both LIFO and FIFO.',
-        bn: 'Part 1 Q14-এ ভুলবশত (b) ছাপা হয়েছে, অথচ Part 3-এর ২০১৬ সালের সমাধানপত্রে সঠিক উত্তর (c) দেওয়া আছে।',
-        hinglish: 'Part 1 Q14 mein galat (b) chhapa hai, jabki Part 3 ke 2016 paper key mein sahi (c) diya hai.',
+        en: 'Some topic-wise exam guides erroneously print (b), contradicting the 2016 paper solution key which rightly marks (c). Deque supports both LIFO and FIFO.',
+        bn: 'কিছু প্রচলিত গাইডে ভুলবশত (b) ছাপা হয়েছে, অথচ ২০১৬ সালের মূল সমাধানপত্রে সঠিক উত্তর (c) দেওয়া আছে।',
+        hinglish: 'Kuch exam guides mein galat (b) chhapa hai, jabki 2016 paper key mein sahi (c) diya hai. Deque LIFO aur FIFO dono support karta hai.',
       },
     },
   },
@@ -449,8 +439,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2016, 2019, 2022],
-    sourceRef: 'Part 3 · Question 2022 Q1(v)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 2 · Circular Queue (MAKAUT 2022 Q1)',
     topicKey: 'queues-circular-deque',
     topicLabel: {
       en: 'Circular Queue, Priority Queue & Deque',
@@ -501,8 +490,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2016, 2018],
-    sourceRef: 'Part 3 · Question 2016 Q1 & 2018 Q1',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 3 · Doubly Linked Lists (WBUT 2016 & 2018 Q1)',
     topicKey: 'linked-lists-ops',
     topicLabel: {
       en: 'Singly, Doubly & Circular Linked Lists',
@@ -550,7 +538,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     },
     rubricPoints: ['Count all 4 link assignments (2 on newNode + 2 on neighbors)'],
     organizerCorrection: {
-      citation: 'Part 3, p.45 (2016) & p.50 (2018)',
+      citation: 'MAKAUT Unit 3 · Doubly Linked List Insertion (2016 & 2018)',
       printedAnswer: {
         en: '(b) two pointer exchanges',
         bn: '(b) দুইটি পয়েন্টার পরিবর্তন',
@@ -562,9 +550,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: '(d) 4 pointer updates (2 existing nodes par + 2 naye node par)',
       },
       explanation: {
-        en: 'Some Organizer keys count only the 2 existing-node pointers (curr->next and nextNode->prev), forgetting newNode->prev and newNode->next. Standard C implementation updates 4 pointers in total (and 2 pointers only for a Singly/Circular singly list).',
-        bn: 'Organizer বইটিতে কেবল পুরোনো দুটি নোডের পয়েন্টার গোনা হয়েছে, নতুন নোডের দুটি পয়েন্টার বাদ পড়েছে। প্রকৃত C কোডে মাঝখানে ইনসার্ট করতে মোট ৪টি পয়েন্টার আপডেট হয়।',
-        hinglish: 'Organizer sirf purane nodes ke 2 pointers ginta hai aur newNode ke prev/next bhool jata hai. Asli C code mein total 4 pointer assignments hote hain.',
+        en: 'Some exam-guide keys count only the 2 existing-node pointers (curr->next and nextNode->prev), forgetting newNode->prev and newNode->next. Standard C implementation updates 4 pointers in total (and 2 pointers only for a Singly/Circular singly list).',
+        bn: 'প্রচলিত গাইডে কেবল পুরোনো দুটি নোডের পয়েন্টার গোনা হয়েছে, নতুন নোডের দুটি পয়েন্টার বাদ পড়েছে। প্রকৃত C কোডে মাঝখানে ইনসার্ট করতে মোট ৪টি পয়েন্টার আপডেট হয়।',
+        hinglish: 'Popular exam guides sirf purane nodes ke 2 pointers ginte hain aur newNode ke prev/next bhool jaate hain. Asli C code mein total 4 pointer assignments hote hain.',
       },
     },
   },
@@ -574,8 +562,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2011, 2014, 2017, 2019],
-    sourceRef: 'Part 3 · Sorting & Hashing Q11 [WBUT 2011] & Part 1 Linked Lists',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 3 · Linked Lists & Searching (WBUT 2011–2019)',
     topicKey: 'linked-lists-ops',
     topicLabel: {
       en: 'Singly, Doubly & Circular Linked Lists',
@@ -619,7 +606,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 3, p.3 · Q11 [WBUT 2011]',
+      citation: 'MAKAUT Unit 3 · Binary Search on Linked Lists (WBUT 2011)',
       printedAnswer: {
         en: 'Statement "Binary search cannot be used in linked lists" marked (b) False without explanation',
         bn: '"লিঙ্কড লিস্টে বাইনারি সার্চ ব্যবহার করা যায় না" বাক্যটিকে ব্যাখ্যা ছাড়াই (b) False বলা হয়েছে',
@@ -644,8 +631,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2017, 2019, 2022],
-    sourceRef: 'Part 3 · Question 2017 / 2019 / 2022',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 3 · AVL Trees (MAKAUT 2017 / 2019 / 2022)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -696,8 +682,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2016, 2017, 2018, 2022],
-    sourceRef: 'Part 3 · Question 2016 / 2018 / 2022',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 3 · Binary Search Trees (MAKAUT 2016 / 2018 / 2022)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -745,8 +730,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2016, 2018, 2019],
-    sourceRef: 'Part 3 · Question 2016 / 2018 / 2019',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 3 · Binary Tree Traversals (MAKAUT 2016 / 2018 / 2019)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -793,8 +777,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2014, 2017, 2018],
-    sourceRef: 'Part 3 · Sorting & Hashing Q18 [WBUT 2014]',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Hashing (WBUT 2014, 2017, 2018)',
     topicKey: 'hashing-collisions',
     topicLabel: {
       en: 'Hashing, Load Factor & Collision Resolution',
@@ -835,7 +818,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 3, p.3 · Q18 [WBUT 2014]',
+      citation: 'MAKAUT Unit 4 · Hash Functions vs Collision Resolution (WBUT 2014)',
       printedAnswer: {
         en: '(a) Quadratic probing',
         bn: '(a) Quadratic probing',
@@ -847,9 +830,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: '(d) Folding',
       },
       explanation: {
-        en: 'The Organizer erroneously marks Quadratic Probing as a hash function. Quadratic probing resolves collisions in open addressing; Folding is the actual hash function.',
-        bn: 'Organizer বইটিতে ভুল করে Quadratic Probing-কে হ্যাশ ফাংশন বলা হয়েছে। আসলে Quadratic Probing কলিশন সমাধান করে এবং Folding হলো হ্যাশ ফাংশন।',
-        hinglish: 'Organizer mein Quadratic Probing galat mark hai — wo collision resolution hai. Asli hash function (d) Folding hai.',
+        en: 'Common exam guides erroneously mark Quadratic Probing as a hash function. Quadratic probing resolves collisions in open addressing; Folding is the actual hash function.',
+        bn: 'প্রচলিত গাইডে ভুল করে Quadratic Probing-কে হ্যাশ ফাংশন বলা হয়েছে। আসলে Quadratic Probing কলিশন সমাধান করে এবং Folding হলো হ্যাশ ফাংশন।',
+        hinglish: 'Popular exam guides mein Quadratic Probing galat mark hai — wo collision resolution hai. Asli hash function (d) Folding hai.',
       },
     },
     rubricPoints: ['Distinguish hash functions (Folding) from collision resolution (Probing/Chaining)'],
@@ -860,8 +843,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2007, 2009, 2016, 2018],
-    sourceRef: 'Part 3 · Sorting & Hashing (WBUT 2007, 2009, 2016, 2018)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Hashing & Load Factor (WBUT 2007–2018)',
     topicKey: 'hashing-collisions',
     topicLabel: {
       en: 'Hashing, Load Factor & Collision Resolution',
@@ -909,8 +891,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2016, 2019],
-    sourceRef: 'Part 3 · Sorting & Hashing Q26 & Question 2019 Q1(xi)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Elementary Sorting (MAKAUT 2016 & 2019 Q1)',
     topicKey: 'elementary-sorts',
     topicLabel: {
       en: 'Bubble, Insertion & Selection Sort',
@@ -951,7 +932,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 3, p.4 · Q26 & Question 2019 Q1(xi)',
+      citation: 'MAKAUT Unit 4 · Selection vs Insertion Sort (2019 Q1)',
       printedAnswer: {
         en: '(a) insertion sort',
         bn: '(a) insertion sort',
@@ -963,9 +944,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: '(b) selection sort',
       },
       explanation: {
-        en: 'The Organizer marks Insertion Sort for "exchange the first element with any element less than it", which is actually the defining exchange behavior of Selection Sort.',
-        bn: 'Organizer বইটিতে প্রথম উপাদানের সাথে ছোট উপাদান অদলবদল করার পদ্ধতিকে ভুল করে Insertion Sort বলা হয়েছে; এটি আসলে Selection Sort।',
-        hinglish: 'Organizer mein first element ko chhote element se exchange karne wale sawal ka answer galat (a) Insertion Sort diya hai — sahi answer (b) Selection Sort hai.',
+        en: 'Common exam guides mark Insertion Sort for "exchange the first element with any element less than it", which is actually the defining exchange behavior of Selection Sort.',
+        bn: 'প্রচলিত গাইডে প্রথম উপাদানের সাথে ছোট উপাদান অদলবদল করার পদ্ধতিকে ভুল করে Insertion Sort বলা হয়েছে; এটি আসলে Selection Sort।',
+        hinglish: 'Popular exam guides mein first element ko chhote element se exchange karne wale sawal ka answer galat (a) Insertion Sort diya hai — sahi answer (b) Selection Sort hai.',
       },
     },
     rubricPoints: ['Identify Selection Sort as min-selection + swap with front of unsorted region'],
@@ -976,8 +957,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2016, 2018, 2022],
-    sourceRef: 'Part 3 · Question 2016 Q1(iii)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Graph Representations (WBUT 2016 Q1)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -1018,7 +998,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 3, p.45 · Question 2016 Q1(iii)',
+      citation: 'MAKAUT Unit 4 · Digraph Adjacency Matrix (2016 Q1)',
       printedAnswer: {
         en: '(b) Symmetric matrix',
         bn: '(b) Symmetric matrix',
@@ -1030,9 +1010,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: '(c) Asymmetric matrix',
       },
       explanation: {
-        en: 'The 2016 Organizer tick-mark confuses undirected graphs (symmetric) with directed graphs (asymmetric).',
-        bn: '২০১৬ সালের Organizer-এ Undirected গ্রাফের বৈশিষ্ট্য ভুল করে Digraph-এ টিক দেওয়া হয়েছে।',
-        hinglish: '2016 Organizer key mein undirected graph (symmetric) aur directed graph (asymmetric) mix ho gaya hai.',
+        en: 'Common 2016 exam-guide answer keys confuse undirected graphs (symmetric) with directed graphs (asymmetric).',
+        bn: '২০১৬ সালের প্রচলিত গাইডে Undirected গ্রাফের বৈশিষ্ট্য ভুল করে Digraph-এ টিক দেওয়া হয়েছে।',
+        hinglish: 'Common 2016 exam-guide keys mein undirected graph (symmetric) aur directed graph (asymmetric) mix ho gaya hai.',
       },
     },
     rubricPoints: ['Identify directed graph adjacency matrix as asymmetric'],
@@ -1043,8 +1023,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2018, 2019, 2022],
-    sourceRef: 'Part 3 · Question 2018 Q1(vi)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Graph Traversals (MAKAUT 2018 Q1)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -1085,7 +1064,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 3, p.50 · Question 2018 Q1(vi)',
+      citation: 'MAKAUT Unit 4 · BFS Spanning Tree (2018 Q1)',
       printedAnswer: {
         en: '(a) minimal cost spanning tree',
         bn: '(a) minimal cost spanning tree',
@@ -1110,8 +1089,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
     group: 'A',
     marks: 1,
     years: [2018, 2022],
-    sourceRef: 'Part 3 · Question 2018 Q1(vii)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Directed Graphs (MAKAUT 2018 Q1)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -1154,7 +1132,7 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
       ],
     },
     organizerCorrection: {
-      citation: 'Part 3, p.50 · Question 2018 Q1(vii)',
+      citation: 'MAKAUT Unit 4 · Directed Graph Vertex Degrees (2018 Q1)',
       printedAnswer: {
         en: '(c) Isolated matrix (typo + wrong concept)',
         bn: '(c) Isolated matrix (বানান ও ধারণা উভয়ই ভুল)',
@@ -1166,9 +1144,9 @@ export const PYQ_GROUP_A: PyqQuestion[] = [
         hinglish: '(d) Source / Root vertex',
       },
       explanation: {
-        en: 'The 2018 paper key both misspells "vertex" as "matrix" and confuses an isolated vertex (total degree 0) with a root/source vertex (in-degree 0).',
-        bn: '২০১৮ সালের বইয়ে "vertex"-এর বদলে "matrix" ছাপা হয়েছে এবং Isolated-এর সাথে Root/Source গুলিয়ে ফেলা হয়েছে।',
-        hinglish: '2018 paper key mein "vertex" ko "matrix" likh diya hai aur Isolated (total degree 0) ko Source/Root (in-degree 0) se confuse kar diya hai.',
+        en: 'Common 2018 exam-guide keys both misspell "vertex" as "matrix" and confuse an isolated vertex (total degree 0) with a root/source vertex (in-degree 0).',
+        bn: '২০১৮ সালের প্রচলিত গাইডে "vertex"-এর বদলে "matrix" ছাপা হয়েছে এবং Isolated-এর সাথে Root/Source গুলিয়ে ফেলা হয়েছে।',
+        hinglish: 'Common 2018 exam-guide keys mein "vertex" ko "matrix" likh diya hai aur Isolated (total degree 0) ko Source/Root (in-degree 0) se confuse kar diya hai.',
       },
     },
     rubricPoints: ['Identify in-degree 0 as Source / Root vertex', 'Contrast with Isolated vertex (in = out = 0)'],

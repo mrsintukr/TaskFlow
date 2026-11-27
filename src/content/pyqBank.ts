@@ -13,27 +13,6 @@ export const MAKAUT_PYQS: PyqQuestion[] = [
   ...PYQ_PART2_GROUP_BC.filter((q) => q.group === 'C'),
 ];
 
-export const PYQ_PDF_SOURCES = [
-  {
-    id: 'part-1',
-    shortLabel: 'Part 1 PDF',
-    label: 'MAKAUT Organizer Part 1 (Intro, Stacks, Queues, Linked Lists)',
-    path: '/assets/aistudio/DSA_PART1_49b2ea1a.pdf',
-  },
-  {
-    id: 'part-2',
-    shortLabel: 'Part 2 PDF',
-    label: 'MAKAUT Organizer Part 2 (Trees & Graphs)',
-    path: '/assets/aistudio/DSA_PART2_6a48ce8b.pdf',
-  },
-  {
-    id: 'part-3',
-    shortLabel: 'Part 3 PDF',
-    label: 'MAKAUT Organizer Part 3 (Sorting, Hashing & 2016–2022 Papers)',
-    path: '/assets/aistudio/DSA_PART_3_97cdd99a.pdf',
-  },
-] as const;
-
 export const ALL_PYQ_YEARS: number[] = Array.from(
   new Set(MAKAUT_PYQS.flatMap((q) => q.years))
 ).sort((a, b) => b - a);

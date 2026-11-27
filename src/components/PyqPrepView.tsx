@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  FileText,
   Flag,
   PlayCircle,
   RotateCcw,
@@ -17,7 +16,7 @@ import {
 } from 'lucide-react';
 import { getLessonById } from '../content/curriculum';
 import { getLocalizedLesson } from '../content/localizedContent';
-import { ALL_PYQ_YEARS, MAKAUT_PYQS, PYQ_PDF_SOURCES } from '../content/pyqBank';
+import { ALL_PYQ_YEARS, MAKAUT_PYQS } from '../content/pyqBank';
 import { useLanguage } from '../context/LanguageContext';
 import {
   DEFAULT_PYQ_FILTERS,
@@ -282,23 +281,6 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
             <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground">
               {t.pyq.subtitle}
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="font-medium text-muted-foreground">{t.pyq.pdfSourcesLabel}</span>
-            {PYQ_PDF_SOURCES.map((pdf) => (
-              <a
-                key={pdf.id}
-                href={pdf.path}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={pdf.label}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border bg-card text-foreground hover:bg-muted transition-colors"
-              >
-                <FileText className="w-3.5 h-3.5 text-primary" />
-                <span>{pdf.shortLabel}</span>
-              </a>
-            ))}
           </div>
         </div>
 
@@ -635,7 +617,7 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                         {q.organizerCorrection && (
                           <ShieldAlert
                             className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"
-                            aria-label="Organizer Misprint Guard"
+                            aria-label={t.pyq.misprintGuardTitle}
                           />
                         )}
                         {status === 'mastered' && (
@@ -751,10 +733,10 @@ export const PyqPrepView: React.FC<PyqPrepViewProps> = ({
                           <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                           <AlertDescription className="text-xs text-amber-900 dark:text-amber-200">
                             {lang === 'bn'
-                              ? 'Exam Misprint Guard সক্রিয়: আগে নিজে উত্তর দিন, তারপর Organizer বইয়ের ভুল-উত্তর সংশোধন দেখুন।'
+                              ? 'Exam Guide উত্তর সংশোধন সক্রিয়: আগে নিজে উত্তর দিন, তারপর প্রচলিত গাইডের ভুল উত্তর ও সঠিক সমাধান দেখুন।'
                               : lang === 'hinglish'
-                                ? 'Exam Misprint Guard active: pehle khud attempt karo, check karne ke baad Organizer ka printed typo dikhega.'
-                                : 'Exam Misprint Guard attached: attempt the MCQ first to see the Organizer answer-key correction.'}
+                                ? 'Exam Guide Answer-Key Correction active: pehle khud attempt karo, check karne ke baad common guide ka galat answer aur sahi explanation dikhega.'
+                                : 'Exam Guide Answer-Key Correction attached: attempt the MCQ first to see the verified correction.'}
                           </AlertDescription>
                         </Alert>
                       )}

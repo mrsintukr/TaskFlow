@@ -1,8 +1,5 @@
 import { PyqQuestion } from '../types/pyq';
 
-const PART_1_PDF = '/assets/aistudio/DSA_PART1_49b2ea1a.pdf' as const;
-const PART_3_PDF = '/assets/aistudio/DSA_PART_3_97cdd99a.pdf' as const;
-
 export const PYQ_GROUP_BC: PyqQuestion[] = [
   // ===================== GROUP B (5 MARKS) =====================
   {
@@ -11,8 +8,7 @@ export const PYQ_GROUP_BC: PyqQuestion[] = [
     group: 'B',
     marks: 5,
     years: [2011, 2012, 2013, 2015, 2019, 2022],
-    sourceRef: 'Part 1 · Introduction (Short Answers · WBUT 2011–2022)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 1 · ADT & Sparse Matrix (WBUT 2011–2022)',
     topicKey: 'adt-sparse-matrix',
     topicLabel: {
       en: 'ADT vs Data Structure & Sparse Matrix',
@@ -78,8 +74,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2008, 2013, 2015, 2018],
-    sourceRef: 'Part 1 · Introduction (arr[20][50] & 8×3 Problems)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 1 · 2D Array Memory Addressing (WBUT 2008–2018)',
     topicKey: 'arrays-memory',
     topicLabel: {
       en: 'Dynamic Memory & Array Representation',
@@ -130,8 +125,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2010, 2012, 2016, 2017, 2019, 2022],
-    sourceRef: 'Part 1 · Stacks & Queues + Part 3 · 2016–2022 Papers',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 2 · Circular Queues (MAKAUT 2010–2022)',
     topicKey: 'queues-circular-deque',
     topicLabel: {
       en: 'Circular Queue, Priority Queue & Deque',
@@ -186,8 +180,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2007, 2009, 2011, 2012, 2013, 2019],
-    sourceRef: 'Part 1 · Stacks & Queues (Short Answers · WBUT 2007–2019)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 2 · Priority Queues (WBUT 2007–2019)',
     topicKey: 'queues-circular-deque',
     topicLabel: {
       en: 'Circular Queue, Priority Queue & Deque',
@@ -236,8 +229,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2012, 2014, 2016, 2017, 2019],
-    sourceRef: 'Part 1 · Linked Lists + Part 3 · Past Papers 2016–2019',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 3 · Arrays vs Linked Lists (MAKAUT 2012–2019)',
     topicKey: 'linked-lists-ops',
     topicLabel: {
       en: 'Singly, Doubly & Circular Linked Lists',
@@ -295,8 +287,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2008, 2015, 2018, 2022],
-    sourceRef: 'Part 1 · Linked Lists + Part 3 · 2022 Paper',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 3 · Circular Linked Lists (MAKAUT 2008–2022)',
     topicKey: 'linked-lists-ops',
     topicLabel: {
       en: 'Singly, Doubly & Circular Linked Lists',
@@ -357,8 +348,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2016, 2017, 2018, 2019, 2022],
-    sourceRef: 'Part 3 · Question 2016 / 2018 / 2019 / 2022',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 3 · Binary Tree Reconstruction (MAKAUT 2016–2022)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -410,8 +400,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2007, 2009, 2010, 2013, 2015, 2017, 2019],
-    sourceRef: 'Part 3 · Sorting & Hashing (Short Answers · WBUT 2007–2019)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Hashing & Collision Resolution (WBUT 2007–2019)',
     topicKey: 'hashing-collisions',
     topicLabel: {
       en: 'Hashing, Load Factor & Collision Resolution',
@@ -463,8 +452,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2009, 2011, 2013, 2014, 2022],
-    sourceRef: 'Part 3 · Sorting & Hashing (WBUT 2009–2014, 2022)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Elementary Sorting (MAKAUT 2009–2022)',
     topicKey: 'elementary-sorts',
     topicLabel: {
       en: 'Bubble, Insertion & Selection Sort',
@@ -515,8 +503,7 @@ Triplet sparse[4] = {
     group: 'B',
     marks: 5,
     years: [2007, 2010, 2013, 2014, 2015, 2018, 2019],
-    sourceRef: 'Part 3 · Miscellaneous (Tower of Hanoi & Tail Recursion)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 2 · Recursion & Tower of Hanoi (WBUT 2007–2019)',
     topicKey: 'recursion-hanoi',
     topicLabel: {
       en: 'Recursion, Tail Recursion & Tower of Hanoi',
@@ -580,8 +567,7 @@ int factTail(int n, int acc) {
     group: 'B',
     marks: 5,
     years: [2016, 2017, 2018, 2019, 2022],
-    sourceRef: 'Part 3 · Question 2016–2022 (Graphs)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Graph Traversals BFS & DFS (MAKAUT 2016–2022)',
     topicKey: 'graphs-traversals',
     topicLabel: {
       en: 'Graphs, Adjacency Matrix/List & BFS/DFS',
@@ -633,8 +619,7 @@ int factTail(int n, int acc) {
     group: 'B',
     marks: 5,
     years: [2008, 2010, 2012, 2014, 2017, 2018],
-    sourceRef: 'Part 3 · Sorting & Hashing (Radix & External Sort)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Radix & External Sorting (WBUT 2008–2018)',
     topicKey: 'advanced-sorts',
     topicLabel: {
       en: 'Merge Sort, Quick Sort, Heap Sort & Radix Sort',
@@ -688,8 +673,7 @@ int factTail(int n, int acc) {
     group: 'C',
     marks: 15,
     years: [2007, 2010, 2012, 2014, 2015, 2016, 2017, 2019, 2022],
-    sourceRef: 'Part 1 · Linked Lists (Long Answer #1 Repeat · 2007–2022)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 3 · Polynomial Linked Lists (MAKAUT 2007–2022)',
     topicKey: 'polynomial-ll',
     topicLabel: {
       en: 'Polynomial Addition using Linked Lists',
@@ -778,8 +762,7 @@ struct Term *addPoly(struct Term *p1, struct Term *p2) {
     group: 'C',
     marks: 15,
     years: [2009, 2010, 2015, 2016, 2017, 2022],
-    sourceRef: 'Part 1 · Stacks & Queues + Part 3 · 2016, 2017, 2022 Papers',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 2 · Infix to Postfix Conversion (MAKAUT 2009–2022)',
     topicKey: 'expression-conversion',
     topicLabel: {
       en: 'Infix, Prefix & Postfix Expressions',
@@ -845,8 +828,7 @@ struct Term *addPoly(struct Term *p1, struct Term *p2) {
     group: 'C',
     marks: 15,
     years: [2007, 2011, 2012, 2013, 2014, 2015, 2017],
-    sourceRef: 'Part 3 · Sorting & Hashing (Long Answer · WBUT 2007–2017)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Merge Sort & Recurrence (WBUT 2007–2017)',
     topicKey: 'advanced-sorts',
     topicLabel: {
       en: 'Merge Sort, Quick Sort, Heap Sort & Radix Sort',
@@ -915,8 +897,7 @@ void mergeSort(int a[], int l, int r) {
     group: 'C',
     marks: 15,
     years: [2007, 2008, 2009, 2010, 2012, 2013, 2015, 2018],
-    sourceRef: 'Part 3 · Sorting & Hashing (Quick Sort "SlowSort" & Heap Sort)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Quick Sort & Heap Sort (WBUT 2007–2018)',
     topicKey: 'advanced-sorts',
     topicLabel: {
       en: 'Merge Sort, Quick Sort, Heap Sort & Radix Sort',
@@ -986,8 +967,7 @@ void quickSort(int a[], int low, int high) {
     group: 'C',
     marks: 15,
     years: [2007, 2010, 2016, 2018, 2022],
-    sourceRef: 'Part 1 · Introduction (Asymptotic Notations & Proofs)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 1 · Asymptotic Notations & Proofs (MAKAUT 2007–2022)',
     topicKey: 'asymptotic-analysis',
     topicLabel: {
       en: 'Asymptotic Notations & Recurrences',
@@ -1037,8 +1017,7 @@ void quickSort(int a[], int low, int high) {
     group: 'C',
     marks: 15,
     years: [2007, 2011, 2013, 2014, 2017, 2022],
-    sourceRef: 'Part 3 · Sorting & Hashing (Searching + Interpolation Search)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 1 · Binary & Interpolation Search (MAKAUT 2007–2022)',
     topicKey: 'searching',
     topicLabel: {
       en: 'Linear, Binary & Interpolation Search',
@@ -1109,8 +1088,7 @@ int binarySearchRec(int a[], int low, int high, int key) {
     group: 'C',
     marks: 15,
     years: [2009, 2011, 2016, 2017, 2019, 2022],
-    sourceRef: 'Part 1 · Stacks & Queues (Long Answers · WBUT 2009–2022)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 2 · Linked Stack & Circular Queue (MAKAUT 2009–2022)',
     topicKey: 'queues-circular-deque',
     topicLabel: {
       en: 'Circular Queue, Priority Queue & Deque',
@@ -1194,8 +1172,7 @@ int dequeue(void) {
     group: 'C',
     marks: 15,
     years: [2008, 2011, 2015, 2016, 2018, 2019],
-    sourceRef: 'Part 1 · Linked Lists (Insert after X, Delete nth/last, DLL)',
-    pdfAssetPath: PART_1_PDF,
+    sourceRef: 'Unit 3 · Singly & Doubly Linked List Operations (WBUT 2008–2019)',
     topicKey: 'linked-lists-ops',
     topicLabel: {
       en: 'Singly, Doubly & Circular Linked Lists',
@@ -1272,8 +1249,7 @@ struct DNode *deleteDLLNode(struct DNode *head, struct DNode *p) {
     group: 'C',
     marks: 15,
     years: [2016, 2017, 2018, 2019, 2022],
-    sourceRef: 'Part 3 · Question 2016–2022 (Trees, BST & AVL)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 3 · AVL Rotations & BST Deletion (MAKAUT 2016–2022)',
     topicKey: 'trees-bst-avl',
     topicLabel: {
       en: 'Binary Trees, BST & AVL Trees',
@@ -1325,8 +1301,7 @@ struct DNode *deleteDLLNode(struct DNode *head, struct DNode *p) {
     group: 'C',
     marks: 15,
     years: [2008, 2014, 2015, 2017, 2018, 2019],
-    sourceRef: 'Part 3 · Sorting & Hashing (Long Answers · Hashing & Probing)',
-    pdfAssetPath: PART_3_PDF,
+    sourceRef: 'Unit 4 · Hashing & Open Addressing Probing (WBUT 2007–2019)',
     topicKey: 'hashing-collisions',
     topicLabel: {
       en: 'Hashing, Load Factor & Collision Resolution',

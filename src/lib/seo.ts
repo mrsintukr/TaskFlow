@@ -141,7 +141,7 @@ export function buildPageSeoMetadata(input: SeoContextInput): PageSeoMetadata {
         return {
           title: 'Last-Night DSA Cram Sheet & Big-O Matrix — DSA Mentor',
           description:
-            'Revise Big-O complexity tables, core C templates, and verified Organizer misprint alerts on a clean printable MAKAUT cram sheet.',
+            'Revise Big-O complexity tables, core C templates, and verified exam-guide answer-key corrections on a clean printable MAKAUT cram sheet.',
           canonicalUrl,
           ogType: 'website',
           ogLocale,
@@ -151,7 +151,7 @@ export function buildPageSeoMetadata(input: SeoContextInput): PageSeoMetadata {
       return {
         title: 'MAKAUT PCC-CS301 PYQ Bank & Solutions — DSA Mentor',
         description:
-          'Study verified MAKAUT DSA previous-year questions with step-by-step solutions, Organizer misprint guards, and AI rubric grading.',
+          'Study curated MAKAUT DSA previous-year questions with step-by-step solutions, exam-guide answer-key corrections, and AI rubric grading.',
         canonicalUrl,
         ogType: 'website',
         ogLocale,
