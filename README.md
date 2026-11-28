@@ -32,8 +32,8 @@ Change log with reasons: [`CHANGES.md`](CHANGES.md).
 
 ## Getting started
 
-Requirements: Node.js 22.18 or newer. [Bun](https://bun.sh) is used for installs (`bun.lock`);
-`npm run <script>` works for running scripts.
+Requirements: Node.js 24 (pinned via `engines` in `package.json`; Vercel uses the same major).
+[Bun](https://bun.sh) is used for installs (`bun.lock`); `npm run <script>` works for running scripts.
 
 ```bash
 bun install

@@ -103,7 +103,7 @@ them from history requires rewriting history and force-pushing, so it needs your
 | Added `test`: `tsx --test "src/**/*.test.ts"` | 9 test files existed but there was no way to run them; plain `node --test` fails on the extensionless imports. |
 | `clean` now uses `node -e` + `fs.rmSync` | `rm -rf` does not exist on Windows. |
 | `start` is now `node server.ts --production`; `server.ts` sets `NODE_ENV=production` when it sees `--production` | `start` previously ran the Vite dev server unless `NODE_ENV` was set outside the script, which needs shell-specific syntax. |
-| Added `engines.node: ">=22.18.0"` | `start` runs `.ts` files directly with Node's type stripping, which is on by default from 22.18. |
+| Added `engines.node` (now `24.x`, see section 8) | `start` runs `.ts` files directly with Node's type stripping, which is on by default from 22.18. |
 | Package name `react-example` → `dsa-mentor` | Template leftover; matches `metadata.json`. |
 | Removed `motion`, `next-themes`, `autoprefixer`, `esbuild` (via `bun remove`, so `bun.lock` is in sync) | None are imported anywhere. Tailwind 4 does not need autoprefixer; `tsx` brings its own esbuild. |
 
@@ -163,3 +163,15 @@ exit 0, `npm run build` succeeds, 51/51 tests pass.
 
 **Not verified.** I could not reproduce the error locally and did not have the Vercel build
 log, so the cause above is my best explanation, not a confirmed one. Confirm by redeploying.
+
+## 8. Vercel build warnings
+
+**Files:** `package.json`, `README.md`
+
+The build after section 7 showed three warnings (no errors):
+
+| Warning | Cause | Action |
+| --- | --- | --- |
+| `Detected "engines": { "node": ">=22.18.0" } ... will automatically upgrade when a new major Node.js Version is released` | An open-ended range lets Vercel move the project to a new Node major (Node 26 is now available on Vercel) without any code change. | Pinned `engines.node` to `24.x`, the version all local checks ran on (24.19.0). Vercel still applies minor and patch updates within 24. |
+| `npm warn Unknown env config "cache-dir"` | Comes from an `npm_config_cache_dir` variable in the build environment. The repo has no `.npmrc` that sets it. | No code change. Check Vercel Environment Variables for `NPM_CONFIG_CACHE_DIR` / `npm_config_cache_dir`; if none, it is set by Vercel's build image and is harmless. |
+| `Some chunks are larger than 500 kB` | The whole app ships as one 1.6 MB JS file (441 KB gzip). | No change yet. Raising `chunkSizeWarningLimit` would only hide it; the real fix is code-splitting, listed in `IMPLEMENTATION_PLAN.md` Phase 4. |
