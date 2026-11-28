@@ -141,3 +141,25 @@ All commands were run after the changes:
 
 No new tests were added. API and rate-limiter tests are listed as planned in
 `IMPLEMENTATION_PLAN.md`.
+
+## 7. Vercel error TS2688: Cannot find type definition file for 'vite/client'
+
+**Files:** `tsconfig.json`, `src/globals.d.ts` (new)
+
+**Problem.** The Vercel deployment reported `TS2688: Cannot find type definition file for
+'vite/client'`, caused by `"types": ["vite/client"]` in `tsconfig.json`. Vercel type-checks
+`api/index.ts` with its own compiler settings and resolution, and it could not resolve that
+entry. The same project type-checks cleanly on a local machine.
+
+**Change.**
+- Removed `"types": ["vite/client"]` from `tsconfig.json`. The code never used anything from
+  `vite/client` except permission to write `import './index.css'` (no `import.meta.env`, no
+  asset imports).
+- Added `src/globals.d.ts` with `declare module '*.css';` so that stylesheet import still
+  type-checks.
+
+**Verification.** After the change: `tsc --noEmit` exit 0, the `api/index.ts`-only compile
+exit 0, `npm run build` succeeds, 51/51 tests pass.
+
+**Not verified.** I could not reproduce the error locally and did not have the Vercel build
+log, so the cause above is my best explanation, not a confirmed one. Confirm by redeploying.
