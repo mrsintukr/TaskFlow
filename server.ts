@@ -7,6 +7,12 @@ import { createApiApp } from './server/apiApp.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// `npm start` passes --production so the built app is served without needing to set
+// NODE_ENV in a shell-specific way. Set it before Express apps are created.
+if (process.argv.includes('--production')) {
+  process.env.NODE_ENV = 'production';
+}
+
 function resolvePort(): number {
   const portFlagIndex = process.argv.indexOf('--port');
   if (portFlagIndex !== -1 && process.argv[portFlagIndex + 1]) {
@@ -43,13 +49,6 @@ async function startNodeServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(
-      '/assets/aistudio',
-      express.static(path.join(distDir, 'assets', 'aistudio'), {
-        maxAge: '365d',
-        immutable: true,
-      })
-    );
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));

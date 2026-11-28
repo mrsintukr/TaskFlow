@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local-only reference material (source PDFs, screenshots). Not served, not committed.
+reference/

@@ -53,23 +53,160 @@ export function createInitialState(): LearnerState {
   };
 }
 
-export function parseLearnerState(raw: string | null): LearnerState {
-  if (!raw) return createInitialState();
-  try {
-    const parsed = JSON.parse(raw);
-    const result = LearnerStateSchema.safeParse(parsed);
-    if (result.success) {
-      return result.data;
+/** Prefix for copies of stored progress that failed validation. */
+export const RECOVERY_BACKUP_KEY_PREFIX = `${STORAGE_KEY}__recovery_`;
+const MAX_RECOVERY_BACKUPS = 3;
+
+/**
+ * - `empty`: nothing was stored.
+ * - `ok`: stored data passed validation unchanged.
+ * - `salvaged`: stored data failed validation; every field/entry that still validates was kept.
+ * - `reset`: stored data could not be read at all (not JSON / not an object).
+ */
+export type LearnerStateParseStatus = 'empty' | 'ok' | 'salvaged' | 'reset';
+
+export interface LearnerStateParseResult {
+  state: LearnerState;
+  status: LearnerStateParseStatus;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+type LearnerStateKey = keyof typeof LearnerStateSchema.shape;
+
+// Fields whose entries are independent, so a bad entry can be dropped on its own.
+const RECORD_FIELDS = new Set<LearnerStateKey>([
+  'lessons',
+  'reviews',
+  'savedCode',
+  'unlockedBadges',
+  'pyqProgress',
+  'cMastery',
+]);
+const ARRAY_FIELDS = new Set<LearnerStateKey>([
+  'attempts',
+  'recentActivity',
+  'activityDates',
+  'mockExamHistory',
+]);
+
+/**
+ * Rebuilds a LearnerState from data that failed strict validation, keeping every
+ * top-level field that validates and, for record/array fields, every individual
+ * entry that validates. One bad entry no longer discards all progress.
+ */
+function salvageLearnerState(parsed: Record<string, unknown>): LearnerState {
+  const shape = LearnerStateSchema.shape;
+  const salvaged: Record<string, unknown> = { ...createInitialState() };
+
+  for (const key of Object.keys(shape) as LearnerStateKey[]) {
+    if (key === 'version') continue;
+    const value = parsed[key];
+    if (value === undefined) continue;
+
+    const fieldSchema = shape[key];
+    const whole = fieldSchema.safeParse(value);
+    if (whole.success) {
+      salvaged[key] = whole.data;
+      continue;
     }
-  } catch {
-    // Fall back to clean initial state if stored JSON is malformed
+
+    // Validate entries one at a time by wrapping each in a single-entry container
+    // of the same field schema, so no schema introspection is needed.
+    if (ARRAY_FIELDS.has(key) && Array.isArray(value)) {
+      const kept: unknown[] = [];
+      for (const item of value) {
+        const res = fieldSchema.safeParse([item]);
+        if (res.success && Array.isArray(res.data)) kept.push(res.data[0]);
+      }
+      salvaged[key] = kept;
+    } else if (RECORD_FIELDS.has(key) && isPlainObject(value)) {
+      const kept: Record<string, unknown> = {};
+      for (const [entryKey, entryValue] of Object.entries(value)) {
+        const res = fieldSchema.safeParse({ [entryKey]: entryValue });
+        if (res.success && isPlainObject(res.data)) {
+          kept[entryKey] = (res.data as Record<string, unknown>)[entryKey];
+        }
+      }
+      salvaged[key] = kept;
+    }
+    // Any other invalid field keeps its default from createInitialState().
   }
-  return createInitialState();
+
+  const final = LearnerStateSchema.safeParse(salvaged);
+  return final.success ? final.data : createInitialState();
+}
+
+export function parseLearnerStateDetailed(raw: string | null): LearnerStateParseResult {
+  if (!raw) return { state: createInitialState(), status: 'empty' };
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { state: createInitialState(), status: 'reset' };
+  }
+
+  const result = LearnerStateSchema.safeParse(parsed);
+  if (result.success) {
+    return { state: result.data, status: 'ok' };
+  }
+  if (!isPlainObject(parsed)) {
+    return { state: createInitialState(), status: 'reset' };
+  }
+  return { state: salvageLearnerState(parsed), status: 'salvaged' };
+}
+
+export function parseLearnerState(raw: string | null): LearnerState {
+  return parseLearnerStateDetailed(raw).state;
+}
+
+/**
+ * Stores the raw, unreadable progress under a timestamped key before the app
+ * autosaves over it. Keeps the newest MAX_RECOVERY_BACKUPS copies.
+ */
+function backupUnreadableState(storage: Storage, raw: string): string | null {
+  try {
+    const existing: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key && key.startsWith(RECOVERY_BACKUP_KEY_PREFIX)) existing.push(key);
+    }
+    existing.sort();
+    while (existing.length >= MAX_RECOVERY_BACKUPS) {
+      const oldest = existing.shift();
+      if (oldest) storage.removeItem(oldest);
+    }
+    const backupKey = `${RECOVERY_BACKUP_KEY_PREFIX}${new Date().toISOString()}`;
+    storage.setItem(backupKey, raw);
+    return backupKey;
+  } catch {
+    return null;
+  }
 }
 
 export function loadLearnerState(): LearnerState {
   if (typeof window === 'undefined') return createInitialState();
-  return parseLearnerState(window.localStorage.getItem(STORAGE_KEY));
+
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Storage can be blocked (privacy modes, disabled cookies). Run with fresh in-memory state.
+    return createInitialState();
+  }
+
+  const { state, status } = parseLearnerStateDetailed(raw);
+  if (raw && (status === 'salvaged' || status === 'reset')) {
+    const backupKey = backupUnreadableState(window.localStorage, raw);
+    console.warn(
+      `Stored progress failed validation (${status}). ` +
+        (backupKey ? `Original data saved to localStorage key "${backupKey}".` : 'Backup could not be written.')
+    );
+  }
+  return state;
 }
 
 export function saveLearnerState(state: LearnerState): void {

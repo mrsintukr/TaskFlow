@@ -95,15 +95,13 @@ export default function App() {
     }
     return 'dashboard';
   });
-  const [activeLessonId, setActiveLessonId] = useState<string>(() => {
-    const loaded = loadLearnerState();
-    return getNextRecommendedLesson(loaded).id;
-  });
+  const [activeLessonId, setActiveLessonId] = useState<string>(
+    () => getNextRecommendedLesson(state).id
+  );
   const [pathTrack, setPathTrack] = useState<LearningPathTrack>('dsa');
-  const [activeCTopicId, setActiveCTopicId] = useState<string>(() => {
-    const loaded = loadLearnerState();
-    return getNextUnlockedCTopic(loaded).id;
-  });
+  const [activeCTopicId, setActiveCTopicId] = useState<string>(
+    () => getNextUnlockedCTopic(state).id
+  );
   const [visualizerTemplateId, setVisualizerTemplateId] = useState<string>('array-traversal');
   const [selectedPyqId, setSelectedPyqId] = useState<string | null>(null);
   const [pyqMode, setPyqMode] = useState<PyqPrepMode>('bank');

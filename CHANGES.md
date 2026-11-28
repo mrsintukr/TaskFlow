@@ -1,0 +1,143 @@
+# Changes
+
+Every change made during the 2026-11-28 work session, with the reason for it. Plan and
+status: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md). Nothing here has been committed yet.
+
+## 1. Learner progress could be wiped silently
+
+**Files:** `src/lib/engine.ts`, `src/App.tsx`
+
+**Problem.** `parseLearnerState` returned a brand-new empty state whenever the stored JSON
+failed `LearnerStateSchema`, even if only one entry was bad. `App.tsx` autosaves on every
+state change, so the next save overwrote the learner's real progress. Any future schema
+change, or one corrupted entry, would erase everything with no way to recover it.
+
+**Change.**
+- Added `parseLearnerStateDetailed(raw)`, which returns the state and a status:
+  `empty`, `ok`, `salvaged`, or `reset`.
+- When validation fails, the stored data is now salvaged instead of discarded. Each
+  top-level field is validated separately. For record fields (`lessons`, `reviews`,
+  `savedCode`, `unlockedBadges`, `pyqProgress`, `cMastery`) and array fields (`attempts`,
+  `recentActivity`, `activityDates`, `mockExamHistory`), each entry is validated
+  separately, so only invalid entries are dropped. Invalid scalar fields fall back to defaults.
+- `reset` is used only when the data is not JSON or not an object.
+- `loadLearnerState` copies the original raw data to
+  `dsa_mentor_learner_state_v1__recovery_<ISO timestamp>` before the app can overwrite it,
+  keeping the newest 3 copies, and logs a console warning.
+- `parseLearnerState(raw)` keeps its old signature and behavior for valid input, so existing
+  callers and tests are unchanged.
+
+**Why this approach.** Salvaging keeps as much progress as possible without guessing at
+data. The raw backup means nothing is lost even when salvage drops entries.
+
+## 2. App crashed on startup when storage was blocked
+
+**Files:** `src/lib/engine.ts`, `src/App.tsx`
+
+**Problem.** `loadLearnerState` called `localStorage.getItem` without a try/catch. Browsers
+that block storage throw there, which crashed the app before it rendered. It was also
+called three times in `App.tsx` during startup.
+
+**Change.**
+- `getItem` is wrapped in try/catch. On failure the app runs with fresh in-memory state.
+- `App.tsx` now loads stored state once. The initial lesson and C topic are derived from
+  that same state instead of re-reading storage.
+
+## 3. AI endpoints had no effective rate limit on Vercel
+
+**Files:** `server/rateLimit.ts` (new), `server/apiApp.ts`, `.env.example`
+
+**Problem.** The four AI routes are public and unauthenticated. The old limiter stored
+counts in a process-local `Map`. On Vercel, each serverless instance has its own memory
+and instances are recycled, so the 20/min limit barely applied, and nothing capped total
+Gemini spend.
+
+**Change.**
+- New `checkAiRateLimit(ip)` in `server/rateLimit.ts`:
+  - Per-IP fixed window, `AI_RATE_LIMIT_PER_MINUTE` (default 20, same as before).
+  - Optional global daily cap across all callers, `AI_DAILY_GLOBAL_LIMIT` (off when unset).
+    This bounds cost even if callers rotate IPs.
+  - Uses Upstash Redis over its REST API (`SET NX PX` + `INCR` in one pipeline call) when
+    `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set, so all instances share
+    counters. Uses `fetch`, so no new dependency.
+  - Falls back to in-memory counters if Upstash is not configured or fails (1.5 s timeout),
+    so an Upstash outage does not disable AI features.
+- `server/apiApp.ts`: the old `isRateLimited` was removed. All four routes call one helper,
+  `rejectIfRateLimited`. It keeps each route's existing 429 message, uses a separate
+  message for the global cap, and sets a `Retry-After` header.
+- `.env.example` documents the new variables.
+
+**Why this approach.** Real per-user protection needs accounts (Phase 5). Until then, a
+shared counter plus a global cap is the strongest protection that needs no auth.
+
+**Not verified.** The Upstash path was not run against a real Upstash database (no
+credentials available). The in-memory path was tested end to end (see Verification).
+
+## 4. Source PDFs were publicly served
+
+**Files:** `public/assets/aistudio/*` (removed from git tracking), `docs/PROJECT_PLAN.md`
+(moved), `.gitignore`, `server.ts`, `vercel.json`
+
+**Problem.** `public/assets/aistudio/` held three DSA textbook PDFs (about 61 MB together),
+a screenshot, and the product plan. Nothing in the app referenced them, but Vite copies
+`public/` into the build, so they were downloadable from the live site and cached for a
+year. If the PDFs are copyrighted this is a redistribution risk, and they also bloat every
+deploy.
+
+**Change.**
+- `DSA_Mentor_Project_Plan_c99cec42.md` → `docs/PROJECT_PLAN.md` (`git mv`, still tracked).
+- The three PDFs and the screenshot were untracked with `git rm --cached` and moved to a
+  local `reference/` folder, which is now in `.gitignore`. **The files are still on disk.**
+- Removed the `/assets/aistudio` static route from `server.ts` and its cache header from
+  `vercel.json`.
+
+**Not done.** The PDFs are still in git history (the repo pack is about 60 MB). Removing
+them from history requires rewriting history and force-pushing, so it needs your decision.
+
+## 5. Scripts, package metadata, and dependencies
+
+**Files:** `package.json`, `bun.lock`, `server.ts`
+
+| Change | Reason |
+| --- | --- |
+| Added `test`: `tsx --test "src/**/*.test.ts"` | 9 test files existed but there was no way to run them; plain `node --test` fails on the extensionless imports. |
+| `clean` now uses `node -e` + `fs.rmSync` | `rm -rf` does not exist on Windows. |
+| `start` is now `node server.ts --production`; `server.ts` sets `NODE_ENV=production` when it sees `--production` | `start` previously ran the Vite dev server unless `NODE_ENV` was set outside the script, which needs shell-specific syntax. |
+| Added `engines.node: ">=22.18.0"` | `start` runs `.ts` files directly with Node's type stripping, which is on by default from 22.18. |
+| Package name `react-example` → `dsa-mentor` | Template leftover; matches `metadata.json`. |
+| Removed `motion`, `next-themes`, `autoprefixer`, `esbuild` (via `bun remove`, so `bun.lock` is in sync) | None are imported anywhere. Tailwind 4 does not need autoprefixer; `tsx` brings its own esbuild. |
+
+**Kept on purpose.** `shadcn` stays in `dependencies` because `src/index.css` imports
+`shadcn/tailwind.css` at build time.
+
+## 6. Documentation
+
+**Files:** `README.md` (new), `.env.example`, `IMPLEMENTATION_PLAN.md` (new), `CHANGES.md` (new)
+
+- `README.md`: features, stack, setup, scripts, env vars, API routes, structure, deployment,
+  and how learner data and recovery backups work.
+- `.env.example`: comments now explain local and Vercel setup, not only AI Studio, and list
+  the rate-limit variables.
+
+## Corrections to the earlier review
+
+- The earlier review reported a garbled character in a `vite.config.ts` comment. The file
+  contains a valid em dash; the terminal output encoding garbled it. No change was made.
+
+## Verification
+
+All commands were run after the changes:
+
+| Check | Result |
+| --- | --- |
+| `tsc --noEmit` | Exit 0, no errors |
+| `npm test` | 51/51 pass |
+| `npm run build` | Succeeds |
+| `npm run clean` | Removes `dist/` on Windows |
+| Salvage logic (throwaway script, not committed) | One bad lesson and one bad attempt dropped; valid lesson, saved code, and `lastLessonId` kept; non-JSON and array input → `reset`; valid state → `ok` |
+| `node server.ts --production` | `/api/health` → 200; deep link → SPA `index.html`; old PDF URL → `index.html`, no longer the file |
+| Per-IP limit (`AI_RATE_LIMIT_PER_MINUTE=3`) | Requests 1–3 → 400 (no API key, empty body), 4–5 → 429 with `Retry-After` |
+| Global cap (`AI_DAILY_GLOBAL_LIMIT=2`) | Requests 1–2 → 400, request 3 → 429 with `Retry-After` until UTC midnight |
+
+No new tests were added. API and rate-limiter tests are listed as planned in
+`IMPLEMENTATION_PLAN.md`.

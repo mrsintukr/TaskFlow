@@ -24,34 +24,28 @@ import {
   type CMasteryCheckResponse,
   CMasteryCheckResponseSchema,
 } from '../src/types/cMastery.ts';
+import { checkAiRateLimit } from './rateLimit.ts';
 
-// Sliding-window in-memory rate limiter for AI routes (20 requests per minute per IP)
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 20;
-const rateBuckets = new Map<string, number[]>();
+const GLOBAL_LIMIT_MESSAGE =
+  "AI features have reached today's usage limit. Built-in hints, model solutions, and self-scoring still work.";
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  if (rateBuckets.size > 500) {
-    for (const [key, list] of rateBuckets.entries()) {
-      const fresh = list.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-      if (fresh.length === 0) {
-        rateBuckets.delete(key);
-      } else {
-        rateBuckets.set(key, fresh);
-      }
-    }
-  }
-  const timestamps = (rateBuckets.get(ip) ?? []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS
-  );
-  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
-    rateBuckets.set(ip, timestamps);
-    return true;
-  }
-  timestamps.push(now);
-  rateBuckets.set(ip, timestamps);
-  return false;
+/**
+ * Applies the per-IP and global AI rate limits. Sends a 429 and returns true when the
+ * request must be rejected.
+ */
+async function rejectIfRateLimited(
+  req: Request,
+  res: Response,
+  perIpMessage: string
+): Promise<boolean> {
+  const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+  const result = await checkAiRateLimit(clientIp);
+  if (!result.limited) return false;
+  res.setHeader('Retry-After', String(result.retryAfterSeconds));
+  res.status(429).json({
+    error: result.scope === 'global' ? GLOBAL_LIMIT_MESSAGE : perIpMessage,
+  });
+  return true;
 }
 
 const TUTOR_SYSTEM_INSTRUCTION = `You are DSA Mentor, a calm, patient human-style programming tutor helping a beginner learn Data Structures and Algorithms in C.
@@ -240,11 +234,13 @@ export function createApiApp(): Express {
   });
 
   app.post('/api/tutor', async (req: Request, res: Response) => {
-    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
-    if (isRateLimited(clientIp)) {
-      res.status(429).json({
-        error: 'Too many tutor requests. Pause a moment and try again in a minute.',
-      });
+    if (
+      await rejectIfRateLimited(
+        req,
+        res,
+        'Too many tutor requests. Pause a moment and try again in a minute.'
+      )
+    ) {
       return;
     }
 
@@ -440,11 +436,13 @@ export function createApiApp(): Express {
   });
 
   app.post('/api/pyq-assist', async (req: Request, res: Response) => {
-    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
-    if (isRateLimited(clientIp)) {
-      res.status(429).json({
-        error: 'Too many AI grading requests. Please wait a minute and try again.',
-      });
+    if (
+      await rejectIfRateLimited(
+        req,
+        res,
+        'Too many AI grading requests. Please wait a minute and try again.'
+      )
+    ) {
       return;
     }
 
@@ -651,11 +649,13 @@ export function createApiApp(): Express {
   });
 
   app.post('/api/mock-grade', async (req: Request, res: Response) => {
-    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
-    if (isRateLimited(clientIp)) {
-      res.status(429).json({
-        error: 'Too many AI grading requests. Please wait a minute and try again.',
-      });
+    if (
+      await rejectIfRateLimited(
+        req,
+        res,
+        'Too many AI grading requests. Please wait a minute and try again.'
+      )
+    ) {
       return;
     }
 
@@ -879,11 +879,13 @@ export function createApiApp(): Express {
   });
 
   app.post('/api/c-mastery-check', async (req: Request, res: Response) => {
-    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
-    if (isRateLimited(clientIp)) {
-      res.status(429).json({
-        error: 'Too many verification requests. Please wait a minute or use the Built-in Verification Challenge.',
-      });
+    if (
+      await rejectIfRateLimited(
+        req,
+        res,
+        'Too many verification requests. Please wait a minute or use the Built-in Verification Challenge.'
+      )
+    ) {
       return;
     }
 
