@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AppLanguage, AppLanguageSchema } from './curriculum';
+import { type AppLanguage, AppLanguageSchema } from './curriculum.ts';
 
 export type PyqGroup = 'A' | 'B' | 'C';
 export type PyqUnit = 1 | 2 | 3 | 4;

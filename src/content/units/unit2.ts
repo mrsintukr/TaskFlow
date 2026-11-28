@@ -1,4 +1,4 @@
-import { Lesson } from '../../types/curriculum';
+import type { Lesson } from '../../types/curriculum.ts';
 
 export const UNIT_2_LESSONS: Lesson[] = [
   {

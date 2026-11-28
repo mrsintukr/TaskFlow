@@ -1,4 +1,4 @@
-import { CTopic } from '../types/cMastery';
+import type { CTopic } from '../types/cMastery.ts';
 
 export const C_MASTERY_MOD4: CTopic[] = [
   // ===========================================================================

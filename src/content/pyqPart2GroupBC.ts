@@ -1,4 +1,4 @@
-import { PyqQuestion } from '../types/pyq';
+import type { PyqQuestion } from '../types/pyq.ts';
 
 export const PYQ_PART2_GROUP_BC: PyqQuestion[] = [
   // =========================================================================

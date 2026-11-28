@@ -1,27 +1,27 @@
 import 'dotenv/config';
-import express, { Express, Request, Response } from 'express';
-import { GenerateContentResponse, GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import express, { type Express, type Request, type Response } from 'express';
+import { type GenerateContentResponse, GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { getLessonById } from '../src/content/curriculum.ts';
 import { getPyqById } from '../src/content/pyqBank.ts';
 import { getCTopicById } from '../src/content/cMasteryBank.ts';
 import {
   TutorRequestSchema,
-  TutorResponse,
+  type TutorResponse,
   TutorResponseSchema,
 } from '../src/types/curriculum.ts';
 import {
   PyqAssistRequestSchema,
-  PyqAssistResponse,
+  type PyqAssistResponse,
   PyqAssistResponseSchema,
 } from '../src/types/pyq.ts';
 import {
   MockGradeRequestSchema,
-  MockGradeResponse,
+  type MockGradeResponse,
   MockGradeResponseSchema,
 } from '../src/types/mockExam.ts';
 import {
   CMasteryCheckRequestSchema,
-  CMasteryCheckResponse,
+  type CMasteryCheckResponse,
   CMasteryCheckResponseSchema,
 } from '../src/types/cMastery.ts';
 

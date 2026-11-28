@@ -1,4 +1,4 @@
-import { CTopic, LocalizedText } from '../types/cMastery';
+import type { CTopic, LocalizedText } from '../types/cMastery.ts';
 
 const L = (en: string, bn: string, hinglish: string): LocalizedText => ({
   en,

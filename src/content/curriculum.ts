@@ -1,8 +1,8 @@
-import { CurriculumStage, Lesson, ReviewQuestion } from '../types/curriculum';
-import { UNIT_1_LESSONS } from './units/unit1';
-import { UNIT_2_LESSONS } from './units/unit2';
-import { UNIT_3_LESSONS } from './units/unit3';
-import { UNIT_4_LESSONS } from './units/unit4';
+import type { CurriculumStage, Lesson, ReviewQuestion } from '../types/curriculum.ts';
+import { UNIT_1_LESSONS } from './units/unit1.ts';
+import { UNIT_2_LESSONS } from './units/unit2.ts';
+import { UNIT_3_LESSONS } from './units/unit3.ts';
+import { UNIT_4_LESSONS } from './units/unit4.ts';
 
 export interface CourseMeta {
   code: string;

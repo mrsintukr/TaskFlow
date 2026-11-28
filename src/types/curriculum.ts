@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { CTopicProgressSchema } from './cMastery';
-import { ActiveMockExamSchema, MockExamReportSchema } from './mockExam';
+import { CTopicProgressSchema } from './cMastery.ts';
+import { ActiveMockExamSchema, MockExamReportSchema } from './mockExam.ts';
 
 export type StepType =
   | 'connect'

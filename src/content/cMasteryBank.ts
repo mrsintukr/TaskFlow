@@ -1,8 +1,8 @@
-import { CModuleMeta, CModuleNumber, CTopic } from '../types/cMastery';
-import { C_MASTERY_MOD_1 } from './cMasteryMod1';
-import { C_MASTERY_MOD_2 } from './cMasteryMod2';
-import { C_MASTERY_MOD_3 } from './cMasteryMod3';
-import { C_MASTERY_MOD4 } from './cMasteryMod4';
+import type { CModuleMeta, CModuleNumber, CTopic } from '../types/cMastery.ts';
+import { C_MASTERY_MOD_1 } from './cMasteryMod1.ts';
+import { C_MASTERY_MOD_2 } from './cMasteryMod2.ts';
+import { C_MASTERY_MOD_3 } from './cMasteryMod3.ts';
+import { C_MASTERY_MOD4 } from './cMasteryMod4.ts';
 
 export const C_MODULES: CModuleMeta[] = [
   {

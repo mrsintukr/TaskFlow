@@ -1,8 +1,8 @@
-import { PyqQuestion } from '../types/pyq';
-import { PYQ_GROUP_A } from './pyqGroupA';
-import { PYQ_GROUP_BC } from './pyqGroupBC';
-import { PYQ_PART2_GROUP_A } from './pyqPart2GroupA';
-import { PYQ_PART2_GROUP_BC } from './pyqPart2GroupBC';
+import type { PyqQuestion } from '../types/pyq.ts';
+import { PYQ_GROUP_A } from './pyqGroupA.ts';
+import { PYQ_GROUP_BC } from './pyqGroupBC.ts';
+import { PYQ_PART2_GROUP_A } from './pyqPart2GroupA.ts';
+import { PYQ_PART2_GROUP_BC } from './pyqPart2GroupBC.ts';
 
 export const MAKAUT_PYQS: PyqQuestion[] = [
   ...PYQ_GROUP_A,

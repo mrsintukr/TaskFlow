@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AppLanguage } from './curriculum';
+import type { AppLanguage } from './curriculum.ts';
 
 export type LocalizedText = Record<AppLanguage, string>;
 
