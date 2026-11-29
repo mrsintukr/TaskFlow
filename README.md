@@ -64,7 +64,7 @@ See [`.env.example`](.env.example) for the full list.
 | --- | --- | --- |
 | `GEMINI_API_KEY` | For AI features | Gemini API key. Server-side only. |
 | `AI_RATE_LIMIT_PER_MINUTE` | No | Per-IP AI requests per minute (default 20). |
-| `AI_DAILY_GLOBAL_LIMIT` | No | Total AI requests per UTC day across all users. Recommended for public deployments. |
+| `AI_DAILY_GLOBAL_LIMIT` | No | Total AI requests per UTC day across all users (default 500, `0` disables). |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Recommended on Vercel | Shares rate-limit counters across serverless instances. Without them, limits are per instance. |
 
 ## API

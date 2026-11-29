@@ -175,3 +175,34 @@ The build after section 7 showed three warnings (no errors):
 | `Detected "engines": { "node": ">=22.18.0" } ... will automatically upgrade when a new major Node.js Version is released` | An open-ended range lets Vercel move the project to a new Node major (Node 26 is now available on Vercel) without any code change. | Pinned `engines.node` to `24.x`, the version all local checks ran on (24.19.0). Vercel still applies minor and patch updates within 24. |
 | `npm warn Unknown env config "cache-dir"` | Comes from an `npm_config_cache_dir` variable in the build environment. The repo has no `.npmrc` that sets it. | No code change. Check Vercel Environment Variables for `NPM_CONFIG_CACHE_DIR` / `npm_config_cache_dir`; if none, it is set by Vercel's build image and is harmless. |
 | `Some chunks are larger than 500 kB` | The whole app ships as one 1.6 MB JS file (441 KB gzip). | No change yet. Raising `chunkSizeWarningLimit` would only hide it; the real fix is code-splitting, listed in `IMPLEMENTATION_PLAN.md` Phase 4. |
+
+## 9. `/api/health` now reports configuration state
+
+**Files:** `server/apiApp.ts`
+
+**Problem.** After deploying, the AI grader kept answering "not configured" and there was no
+way to tell from outside whether Vercel had `GEMINI_API_KEY`, had only the placeholder, or
+was serving a deployment without the variable.
+
+**Change.** `GET /api/health` now returns, besides `ok`:
+- `geminiKey`: `"missing"`, `"placeholder"` (still `MY_GEMINI_API_KEY`), or `"set"`.
+- `sharedRateLimit`: `true` when both Upstash variables are present.
+- `vercelEnv`: `"production"`, `"preview"`, or `"development"` on Vercel, `null` elsewhere.
+
+The key value is never returned. The extra information tells an anonymous caller only whether
+two settings exist, which is low sensitivity. Remove the extra fields if you would rather not
+expose even that.
+
+**Verification.** `tsc --noEmit` exit 0; 51/51 tests; a local script confirmed all three
+`geminiKey` states (unset, placeholder, real-looking value).
+
+## 10. Daily AI cap is on by default
+
+**Files:** `server/rateLimit.ts`, `.env.example`, `README.md`
+
+**Problem.** `AI_DAILY_GLOBAL_LIMIT` was off unless set, so a public deployment with a real
+`GEMINI_API_KEY` had no upper bound on daily Gemini usage.
+
+**Change.** When `AI_DAILY_GLOBAL_LIMIT` is unset or invalid, the cap defaults to 500 requests
+per UTC day. A positive integer overrides it; `0` disables the cap. On Vercel the cap is only
+shared across instances when both Upstash variables are set.

@@ -104,9 +104,18 @@ Follow these strict rules:
 7. Write a short nextHint (empty string if mastered; a concrete conceptual hint without giving away a copy-paste paragraph if not mastered).
 8. Keep C code, operators (&, *, ->, '\\0'), and syntax exact in ASCII/English regardless of explanation language. Never use emojis or hype. Return strict JSON matching the schema.`;
 
+type GeminiKeyStatus = 'missing' | 'placeholder' | 'set';
+
+function getGeminiKeyStatus(): GeminiKeyStatus {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return 'missing';
+  if (apiKey === 'MY_GEMINI_API_KEY') return 'placeholder';
+  return 'set';
+}
+
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  if (getGeminiKeyStatus() !== 'set' || !apiKey) {
     return null;
   }
   return new GoogleGenAI({
@@ -230,7 +239,16 @@ export function createApiApp(): Express {
   app.use(express.json({ limit: '128kb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ ok: true });
+    // Reports configuration state only (never the key itself) so a deployment can be
+    // checked without reading logs. `geminiKey` is 'missing', 'placeholder', or 'set'.
+    res.json({
+      ok: true,
+      geminiKey: getGeminiKeyStatus(),
+      sharedRateLimit: Boolean(
+        process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+      ),
+      vercelEnv: process.env.VERCEL_ENV ?? null,
+    });
   });
 
   app.post('/api/tutor', async (req: Request, res: Response) => {

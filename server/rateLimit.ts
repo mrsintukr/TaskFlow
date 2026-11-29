@@ -2,8 +2,8 @@
  * Rate limiting for the AI routes.
  *
  * - Per-IP limit: AI_RATE_LIMIT_PER_MINUTE requests per 60s window (default 20).
- * - Optional global daily cap: AI_DAILY_GLOBAL_LIMIT requests per UTC day across all
- *   clients (disabled when unset). This bounds total Gemini spend even if callers
+ * - Global daily cap: AI_DAILY_GLOBAL_LIMIT requests per UTC day across all clients
+ *   (default 500; set to 0 to disable). This bounds total Gemini spend even if callers
  *   rotate IPs.
  *
  * When UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, counters live in
@@ -27,10 +27,18 @@ function readPositiveInt(name: string, fallback: number | null): number | null {
   return Number.isInteger(n) && n > 0 ? n : fallback;
 }
 
+const DEFAULT_DAILY_GLOBAL_LIMIT = 500;
+
+/** Daily cap: unset or invalid -> default, "0" -> disabled, positive integer -> that value. */
+function readDailyGlobalLimit(): number | null {
+  if (process.env.AI_DAILY_GLOBAL_LIMIT?.trim() === '0') return null;
+  return readPositiveInt('AI_DAILY_GLOBAL_LIMIT', DEFAULT_DAILY_GLOBAL_LIMIT);
+}
+
 function getConfig() {
   return {
     perMinute: readPositiveInt('AI_RATE_LIMIT_PER_MINUTE', 20) ?? 20,
-    dailyGlobal: readPositiveInt('AI_DAILY_GLOBAL_LIMIT', null),
+    dailyGlobal: readDailyGlobalLimit(),
     upstashUrl: process.env.UPSTASH_REDIS_REST_URL?.trim().replace(/\/+$/, '') || null,
     upstashToken: process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || null,
   };
