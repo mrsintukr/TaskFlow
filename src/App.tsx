@@ -32,6 +32,8 @@ import {
   saveCExplanationDraft,
 } from './lib/cMasteryEngine';
 import { LANGUAGE_OPTIONS } from './lib/i18n';
+import { getInitialView } from './lib/home';
+import { HOME_COPY } from './content/homeCopy';
 import { syncUnlockedBadges } from './lib/achievements';
 import {
   recordPyqMcqAttempt,
@@ -65,8 +67,9 @@ import { CTopicWorkspace } from './components/CTopicWorkspace';
 import { VisualizerLabView } from './components/VisualizerLabView';
 import { PyqPrepMode, PyqPrepView } from './components/PyqPrepView';
 import { ProgressHubView, ProgressSubtab } from './components/ProgressHubView';
+import { HomeView } from './components/home/HomeView';
 
-type AppView = 'dashboard' | 'path' | 'lesson' | 'c-topic' | 'visualizer' | 'pyq' | 'progress';
+type AppView = 'home' | 'dashboard' | 'path' | 'lesson' | 'c-topic' | 'visualizer' | 'pyq' | 'progress';
 type AppTheme = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'dsa-mentor-theme';
@@ -87,13 +90,8 @@ export default function App() {
   const [theme, setTheme] = useState<AppTheme>(() => loadInitialTheme());
   const [state, setState] = useState<LearnerState>(() => loadLearnerState());
   const [view, setView] = useState<AppView>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('autostart') === '1') {
-        return 'lesson';
-      }
-    }
-    return 'dashboard';
+    if (typeof window === 'undefined') return 'dashboard';
+    return getInitialView(window.location.search, Object.keys(state.lessons).length > 0);
   });
   const [activeLessonId, setActiveLessonId] = useState<string>(
     () => getNextRecommendedLesson(state).id
@@ -372,6 +370,7 @@ export default function App() {
   };
 
   const navItems: { id: Exclude<AppView, 'lesson' | 'c-topic'>; label: string }[] = [
+    { id: 'home', label: HOME_COPY[lang].navHome },
     { id: 'dashboard', label: t.nav.dashboard },
     { id: 'path', label: t.nav.path },
     { id: 'visualizer', label: t.nav.visualizer },
@@ -534,7 +533,26 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="print-reset-pad flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <main
+        className={
+          view === 'home'
+            ? 'print-reset-pad flex-1 w-full'
+            : 'print-reset-pad flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10'
+        }
+      >
+        {view === 'home' && (
+          <HomeView
+            hasStartedAny={hasStartedAny}
+            theme={theme}
+            onStart={() => openLesson(recommendedLesson.id)}
+            onOpenPath={() => {
+              setPathTrack('dsa');
+              navigateTo('path');
+            }}
+            onOpenDashboard={() => navigateTo('dashboard')}
+          />
+        )}
+
         {view === 'dashboard' && (
           <DashboardView
             state={state}

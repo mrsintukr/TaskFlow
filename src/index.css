@@ -211,3 +211,46 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Home page: warm paper, ink and a single signal color. */
+.home-scope {
+  --home-accent: #c93c20;
+  --home-accent-ink: #ffffff;
+  --home-paper: #efe9db;
+  --home-ink: #1a1915;
+  --home-rule: rgb(26 25 21 / 0.16);
+}
+
+.dark .home-scope {
+  --home-accent: #ff7a45;
+  --home-accent-ink: #1a1915;
+  --home-paper: #2a2926;
+  --home-ink: #ede7d8;
+  --home-rule: rgb(237 231 216 / 0.2);
+}
+
+@keyframes home-block-push {
+  0%,
+  18% {
+    transform: translateY(-78px);
+  }
+  28%,
+  62% {
+    transform: translateY(0);
+  }
+  72%,
+  100% {
+    transform: translateY(-78px);
+  }
+}
+
+.home-push-block {
+  animation: home-block-push 8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-push-block {
+    animation: none;
+    transform: translateY(0);
+  }
+}

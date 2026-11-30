@@ -10,7 +10,7 @@ export interface PageSeoMetadata {
 }
 
 export interface SeoContextInput {
-  view: 'dashboard' | 'path' | 'lesson' | 'c-topic' | 'visualizer' | 'pyq' | 'progress';
+  view: 'home' | 'dashboard' | 'path' | 'lesson' | 'c-topic' | 'visualizer' | 'pyq' | 'progress';
   lang: AppLanguage;
   origin: string;
   pathname: string;
@@ -174,6 +174,17 @@ export function buildPageSeoMetadata(input: SeoContextInput): PageSeoMetadata {
         title: 'Spaced Review Queue & Progress Backup — DSA Mentor',
         description:
           'Reinforce concepts with delayed recall questions, track first-attempt accuracy, and export or import your local study backup.',
+        canonicalUrl,
+        ogType: 'website',
+        ogLocale,
+        siteName: SITE_NAME,
+      };
+
+    case 'home':
+      return {
+        title: 'DSA Mentor: Learn Data Structures by Predicting the Code',
+        description:
+          'Learn PCC-CS301 data structures in C by predicting, tracing and then writing code. Stacks, queues, linked lists, trees and more, with no account needed.',
         canonicalUrl,
         ogType: 'website',
         ogLocale,

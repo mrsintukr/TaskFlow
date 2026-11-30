@@ -206,3 +206,18 @@ expose even that.
 **Change.** When `AI_DAILY_GLOBAL_LIMIT` is unset or invalid, the cap defaults to 500 requests
 per UTC day. A positive integer overrides it; `0` disables the cap. On Vercel the cap is only
 shared across instances when both Upstash variables are set.
+
+## Home page with a 3D data-structure figure (2026-12-01)
+
+**Files:** `src/components/home/*`, `src/lib/home.ts`, `src/lib/homeScene.ts`, `src/content/homeCopy.ts`, `src/App.tsx`, `src/lib/seo.ts`, `src/index.css`, `package.json`
+
+**What.** New Home view (English, Bengali, Hinglish). A sticky 3D figure of five labelled memory blocks turns from a stack into a queue, a linked list and a binary tree as the page scrolls. Below it: an interactive predict/trace example, real content counts, and plain facts. New learners (no started lessons) land on Home; returning learners keep the dashboard. `?view=home` and `?view=dashboard` force a screen; `?autostart=1` is unchanged.
+
+**Why.** First-time visitors had no introduction. The figure shows the actual subject of the course instead of decoration.
+
+**Details.**
+- Adds `three` and `@react-three/fiber`. The scene is lazy loaded (about 244 KB gzip chunk); a static SVG stack paints first and is the only visual when WebGL is missing, motion is reduced, Save-Data is on, or device memory is 2 GB or less.
+- Rendering pauses when the figure is off screen or the tab is hidden.
+- Pure logic is tested in `home.test.ts` and `homeScene.test.ts`.
+- Dropped `@react-three/drei`: boxes, lines and canvas-texture labels did not need it.
+
